@@ -6,429 +6,445 @@
 <style>
   :root {
     color-scheme: dark;
-    --blue:#25caff;
-    --yellow:#ffe23d;
+    --blue: #25caff;
+    --yellow: #ffe23d;
   }
 
-  * { box-sizing:border-box; }
+  * { box-sizing: border-box; }
 
   html, body {
-    margin:0;
-    min-height:100%;
-    background:#070a18;
-    color:#fff;
-    font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+    margin: 0;
+    min-height: 100%;
+    background: #070a18;
+    color: #fff;
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
   }
 
-  body { padding:10px; }
-  button { font:inherit; }
+  body { padding: 10px; }
+  button { font: inherit; }
 
   .wrap {
-    width:min(100%,1000px);
-    margin:auto;
+    width: min(100%, 1000px);
+    margin: auto;
   }
 
   header {
-    text-align:center;
-    margin:0 0 10px;
+    text-align: center;
+    margin: 0 0 10px;
   }
 
   h1 {
-    margin:0;
-    font-size:clamp(25px,5vw,43px);
-    font-weight:1000;
-    font-style:italic;
-    letter-spacing:1px;
-    line-height:1;
-    color:#ffbd27;
-    text-shadow:3px 3px #ef3150,5px 5px #131326;
+    margin: 0;
+    font-size: clamp(25px, 5vw, 43px);
+    font-weight: 1000;
+    font-style: italic;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: #ffbd27;
+    text-shadow: 3px 3px #ef3150, 5px 5px #131326;
   }
 
   .tagline {
-    color:#a8dfff;
-    font-size:11px;
-    letter-spacing:2px;
-    margin-top:5px;
+    color: #a8dfff;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 5px;
   }
 
   .panel {
-    border:2px solid var(--blue);
-    border-radius:14px;
-    padding:14px;
-    background:linear-gradient(145deg,#121b38,#090d20);
-    box-shadow:0 0 14px #168aff44;
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    padding: 14px;
+    background: linear-gradient(145deg, #121b38, #090d20);
+    box-shadow: 0 0 14px #168aff44;
   }
 
   h2 {
-    color:var(--yellow);
-    font-size:17px;
-    margin:4px 0 9px;
+    color: var(--yellow);
+    font-size: 17px;
+    margin: 4px 0 9px;
   }
 
-  .section { margin:8px 0 17px; }
+  .section { margin: 8px 0 17px; }
 
   .cards {
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:7px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
   }
 
   .card {
-    min-height:66px;
-    border:1px solid #426a9d;
-    border-radius:10px;
-    background:#101b36;
-    color:white;
-    cursor:pointer;
-    padding:7px 4px;
-    touch-action:manipulation;
+    min-height: 66px;
+    border: 1px solid #426a9d;
+    border-radius: 10px;
+    background: #101b36;
+    color: white;
+    cursor: pointer;
+    padding: 7px 4px;
+    touch-action: manipulation;
   }
 
-  .card .icon { font-size:23px; line-height:1; }
-  .card strong { display:block; font-size:12px; margin-top:3px; }
-  .card .difficulty { display:block; font-size:9px; color:#a9c7e8; margin-top:2px; }
+  .card .icon { font-size: 23px; line-height: 1; }
+  .card strong { display: block; font-size: 12px; margin-top: 3px; }
+  .card .difficulty {
+    display: block;
+    font-size: 9px;
+    color: #a9c7e8;
+    margin-top: 2px;
+  }
 
   .card.selected {
-    border:2px solid var(--yellow);
-    background:#27305a;
-    box-shadow:0 0 10px #ffdf3f77;
+    border: 2px solid var(--yellow);
+    background: #27305a;
+    box-shadow: 0 0 10px #ffdf3f77;
   }
 
   .start {
-    width:100%;
-    padding:13px;
-    border:0;
-    border-radius:12px;
-    cursor:pointer;
-    background:linear-gradient(#ffe342,#ff8c18);
-    color:#201020;
-    font-size:19px;
-    font-weight:1000;
-    text-transform:uppercase;
-    box-shadow:0 4px 0 #a94325;
-    touch-action:manipulation;
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    background: linear-gradient(#ffe342, #ff8c18);
+    color: #201020;
+    font-size: 19px;
+    font-weight: 1000;
+    text-transform: uppercase;
+    box-shadow: 0 4px 0 #a94325;
+    touch-action: manipulation;
   }
 
-  .start:active { transform:translateY(2px); box-shadow:0 2px 0 #a94325; }
+  .start:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #a94325;
+  }
 
   .hint {
-    margin:9px 2px 0;
-    color:#a5b7d2;
-    font-size:12px;
-    line-height:1.45;
+    margin: 9px 2px 0;
+    color: #a5b7d2;
+    font-size: 12px;
+    line-height: 1.45;
   }
 
-  #gameScreen { display:none; }
+  #gameScreen { display: none; }
 
   .hud {
-    display:grid;
-    grid-template-columns:1fr auto 1fr;
-    gap:9px;
-    align-items:center;
-    width:100%;
-    margin:0 auto 6px;
-    font-weight:900;
-    font-size:12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 9px;
+    align-items: center;
+    width: 100%;
+    margin: 0 auto 6px;
+    font-weight: 900;
+    font-size: 12px;
   }
 
-  .fighterHud { min-width:0; }
+  .fighterHud { min-width: 0; }
 
   .fighterName {
-    overflow:hidden;
-    white-space:nowrap;
-    text-overflow:ellipsis;
-    margin-bottom:3px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
   }
 
   .meter {
-    height:13px;
-    border:1px solid #a9c3e3;
-    border-radius:4px;
-    overflow:hidden;
-    background:#28334a;
+    height: 13px;
+    border: 1px solid #a9c3e3;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #28334a;
   }
 
   .health {
-    height:100%;
-    width:100%;
-    background:linear-gradient(90deg,#23e789,#b5ff48);
-    transition:width .12s;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #23e789, #b5ff48);
+    transition: width .12s;
   }
 
-  #enemyHealth { background:linear-gradient(90deg,#ffcd36,#ff3d5b); }
+  #enemyHealth { background: linear-gradient(90deg, #ffcd36, #ff3d5b); }
 
   #timer {
-    color:var(--yellow);
-    font-size:17px;
-    min-width:30px;
-    text-align:center;
+    color: var(--yellow);
+    font-size: 17px;
+    min-width: 30px;
+    text-align: center;
   }
 
   .arena {
-    position:relative;
-    overflow:hidden;
-    border:2px solid var(--blue);
-    border-radius:12px;
-    background:#060a17;
-    width:100%;
-    aspect-ratio:16/9;
-    box-shadow:0 0 14px #168aff55;
-    touch-action:none;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--blue);
+    border-radius: 12px;
+    background: #060a17;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    box-shadow: 0 0 14px #168aff55;
+    touch-action: none;
   }
 
-  canvas {
-    display:block;
-    width:100%;
-    height:100%;
-    image-rendering:pixelated;
+  #game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
   }
 
   #toast {
-    position:absolute;
-    left:50%;
-    top:8%;
-    transform:translateX(-50%);
-    color:#ffe23d;
-    font-weight:1000;
-    font-size:clamp(16px,4vw,30px);
-    text-align:center;
-    text-shadow:2px 3px #111,0 0 8px #111;
-    pointer-events:none;
-    white-space:nowrap;
+    position: absolute;
+    left: 50%;
+    top: 8%;
+    transform: translateX(-50%);
+    color: #ffe23d;
+    font-weight: 1000;
+    font-size: clamp(16px, 4vw, 30px);
+    text-align: center;
+    text-shadow: 2px 3px #111, 0 0 8px #111;
+    pointer-events: none;
+    white-space: nowrap;
   }
 
-  /* Winner illustration and result card. */
+  /* Fixed to the viewport, outside the arena, so the arena cannot crop it. */
   #resultOverlay {
-    display:none;
-    position:absolute;
-    inset:0;
-    z-index:5;
-    align-items:center;
-    justify-content:center;
-    padding:12px;
-    background:#050916c9;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding:
+      max(12px, env(safe-area-inset-top))
+      12px
+      max(12px, env(safe-area-inset-bottom));
+    background: #050916df;
   }
 
   .resultCard {
-    width:min(94%,520px);
-    text-align:center;
-    padding:12px;
-    border:3px solid var(--yellow);
-    border-radius:16px;
-    background:linear-gradient(145deg,#17234a,#090d20);
-    box-shadow:0 0 25px #ffd83d88;
+    width: min(94vw, 520px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    text-align: center;
+    padding: 12px;
+    border: 3px solid var(--yellow);
+    border-radius: 16px;
+    background: linear-gradient(145deg, #17234a, #090d20);
+    box-shadow: 0 0 25px #ffd83d88;
   }
 
   #resultTitle {
-    margin:0 0 7px;
-    color:var(--yellow);
-    font-size:clamp(24px,6vw,38px);
-    line-height:1;
-    font-weight:1000;
-    text-shadow:3px 3px #a52b3e;
+    margin: 0 0 7px;
+    color: var(--yellow);
+    font-size: clamp(24px, 6vw, 38px);
+    line-height: 1;
+    font-weight: 1000;
+    text-shadow: 3px 3px #a52b3e;
   }
 
   #victoryArt {
-    width:100%;
-    height:auto;
-    display:block;
-    aspect-ratio: 2.35 / 1;
-    border:1px solid #6687ba;
-    border-radius:10px;
-    background:#111a34;
-    image-rendering:pixelated;
+    display: block;
+    width: min(100%, 420px);
+    height: auto;
+    max-height: 28dvh;
+    margin: 0 auto;
+    aspect-ratio: 7 / 3;
+    border: 1px solid #6687ba;
+    border-radius: 10px;
+    background: #111a34;
+    image-rendering: pixelated;
   }
 
   #resultSubtitle {
-    color:#d9edff;
-    font-weight:800;
-    margin:8px 0 11px;
-    font-size:13px;
+    color: #d9edff;
+    font-weight: 800;
+    margin: 8px 0 11px;
+    font-size: 13px;
   }
 
   .resultActions {
-    display:flex;
-    gap:10px;
+    display: flex;
+    gap: 10px;
   }
 
   .smallbtn {
-    flex:1;
-    min-height:44px;
-    padding:9px 7px;
-    border:1px solid #7a9ccc;
-    border-radius:9px;
-    color:#fff;
-    background:#152549;
-    cursor:pointer;
-    touch-action:manipulation;
-    font-weight:800;
+    flex: 1;
+    min-height: 44px;
+    padding: 9px 7px;
+    border: 1px solid #7a9ccc;
+    border-radius: 9px;
+    color: #fff;
+    background: #152549;
+    cursor: pointer;
+    touch-action: manipulation;
+    font-weight: 800;
   }
 
   .smallbtn.primary {
-    border-color:#ffe23d;
-    color:#251800;
-    background:linear-gradient(#ffe342,#ff9a1b);
+    border-color: #ffe23d;
+    color: #251800;
+    background: linear-gradient(#ffe342, #ff9a1b);
   }
 
-  /*
-    Separate controls row below the arena.
-    Extra bottom spacing keeps fingers away from browser/navigation edges.
-  */
+  /* Separate controls row below the arena. */
   .controlDeck {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:14px;
-    padding:15px 5px 24px;
-    min-height:138px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 5px 24px;
+    min-height: 138px;
   }
 
   .stick {
-    position:relative;
-    flex:0 0 clamp(88px,25vw,120px);
-    width:clamp(88px,25vw,120px);
-    aspect-ratio:1;
-    border-radius:50%;
-    border:3px solid #a9dfff99;
-    background:#06132baa;
-    box-shadow:inset 0 0 18px #24caff33,0 0 10px #0008;
-    touch-action:none;
-    user-select:none;
-    -webkit-user-select:none;
+    position: relative;
+    flex: 0 0 clamp(88px, 25vw, 120px);
+    width: clamp(88px, 25vw, 120px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid #a9dfff99;
+    background: #06132baa;
+    box-shadow: inset 0 0 18px #24caff33, 0 0 10px #0008;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .stick:before {
-    content:"";
-    position:absolute;
-    inset:15%;
-    border:1px dashed #a9dfff55;
-    border-radius:50%;
+    content: "";
+    position: absolute;
+    inset: 15%;
+    border: 1px dashed #a9dfff55;
+    border-radius: 50%;
   }
 
   .stickNub {
-    position:absolute;
-    left:50%;
-    top:50%;
-    width:43%;
-    height:43%;
-    transform:translate(-50%,-50%);
-    border-radius:50%;
-    border:2px solid #c8f1ff;
-    background:radial-gradient(circle at 35% 30%,#70dfff,#1374a9 75%);
-    box-shadow:0 3px 9px #0009;
-    pointer-events:none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 43%;
+    height: 43%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 2px solid #c8f1ff;
+    background: radial-gradient(circle at 35% 30%, #70dfff, #1374a9 75%);
+    box-shadow: 0 3px 9px #0009;
+    pointer-events: none;
   }
 
   .stickLabel {
-    position:absolute;
-    width:100%;
-    top:50%;
-    transform:translateY(-50%);
-    text-align:center;
-    color:#e0f6ff99;
-    font-size:9px;
-    font-weight:900;
-    pointer-events:none;
+    position: absolute;
+    width: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    color: #e0f6ff99;
+    font-size: 9px;
+    font-weight: 900;
+    pointer-events: none;
   }
 
   .actionArea {
-    flex:1;
-    min-width:0;
-    display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    gap:6px;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
   }
 
   .specialCharge {
-    width:clamp(58px,17vw,76px);
-    text-align:center;
-    font-size:9px;
-    font-weight:1000;
-    color:#fff6b1;
+    width: clamp(58px, 17vw, 76px);
+    text-align: center;
+    font-size: 9px;
+    font-weight: 1000;
+    color: #fff6b1;
   }
 
   .chargeTrack {
-    height:8px;
-    border:1px solid white;
-    background:#28273a;
-    border-radius:4px;
-    overflow:hidden;
+    height: 8px;
+    border: 1px solid white;
+    background: #28273a;
+    border-radius: 4px;
+    overflow: hidden;
   }
 
   #chargeFill {
-    height:100%;
-    width:0%;
-    background:linear-gradient(90deg,#ff8d1b,#fff34d);
-    transition:width .12s;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff8d1b, #fff34d);
+    transition: width .12s;
   }
 
   .buttonRow {
-    display:flex;
-    justify-content:flex-end;
-    gap:clamp(5px,1.7vw,11px);
-    width:100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: clamp(5px, 1.7vw, 11px);
+    width: 100%;
   }
 
   .fightBtn {
-    flex:0 1 clamp(57px,16.5vw,76px);
-    width:clamp(57px,16.5vw,76px);
-    aspect-ratio:1;
-    border-radius:50%;
-    border:2px solid #d4eaff;
-    color:#fff;
-    font-weight:1000;
-    font-size:clamp(9px,2.5vw,12px);
-    text-shadow:1px 2px #111;
-    box-shadow:0 4px 0 #0007,0 0 8px #0008;
-    touch-action:none;
-    user-select:none;
-    -webkit-user-select:none;
+    flex: 0 1 clamp(57px, 16.5vw, 76px);
+    width: clamp(57px, 16.5vw, 76px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #d4eaff;
+    color: #fff;
+    font-weight: 1000;
+    font-size: clamp(9px, 2.5vw, 12px);
+    text-shadow: 1px 2px #111;
+    box-shadow: 0 4px 0 #0007, 0 0 8px #0008;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .fightBtn:active,.fightBtn.pressed {
-    transform:scale(.94);
-    filter:brightness(1.35);
+  .fightBtn:active, .fightBtn.pressed {
+    transform: scale(.94);
+    filter: brightness(1.35);
   }
 
-  #jumpBtn { background:linear-gradient(#397dec,#154092); }
-  #attackBtn { background:linear-gradient(#ff675b,#a91640); }
-  #specialBtn { background:linear-gradient(#ffd94c,#c96511); border-color:#fff1a4; }
+  #jumpBtn { background: linear-gradient(#397dec, #154092); }
+  #attackBtn { background: linear-gradient(#ff675b, #a91640); }
+  #specialBtn { background: linear-gradient(#ffd94c, #c96511); border-color: #fff1a4; }
 
   #specialBtn.ready {
-    box-shadow:0 0 16px #ffe23d,0 4px 0 #0007;
-    animation:glow .7s infinite alternate;
+    box-shadow: 0 0 16px #ffe23d, 0 4px 0 #0007;
+    animation: glow .7s infinite alternate;
   }
 
-  @keyframes glow { to { filter:brightness(1.4); } }
+  @keyframes glow { to { filter: brightness(1.4); } }
 
-  @media (min-width:650px) {
-    .cards { grid-template-columns:repeat(5,1fr); }
-    .controlDeck { justify-content:center; gap:55px; }
-    .actionArea { flex:0 0 295px; }
+  @media (min-width: 650px) {
+    .cards { grid-template-columns: repeat(5, 1fr); }
+    .controlDeck { justify-content: center; gap: 55px; }
+    .actionArea { flex: 0 0 295px; }
   }
 
-  @media (orientation:landscape) and (max-height:520px) {
-    body { padding:4px; }
-    header { display:none; }
-    .wrap { max-width:calc((100dvh - 175px)*1.7778); }
-    .controlDeck { min-height:96px; padding:9px 5px 15px; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 4px; }
+    header { display: none; }
+    .wrap { max-width: calc((100dvh - 175px) * 1.7778); }
+    .controlDeck { min-height: 96px; padding: 9px 5px 15px; }
     .stick {
-      width:clamp(70px,15vh,90px);
-      flex-basis:clamp(70px,15vh,90px);
+      width: clamp(70px, 15vh, 90px);
+      flex-basis: clamp(70px, 15vh, 90px);
     }
     .fightBtn {
-      width:clamp(48px,11vh,61px);
-      flex-basis:clamp(48px,11vh,61px);
+      width: clamp(48px, 11vh, 61px);
+      flex-basis: clamp(48px, 11vh, 61px);
     }
-    .specialCharge { width:clamp(48px,11vh,61px); }
+    .specialCharge { width: clamp(48px, 11vh, 61px); }
+    .resultCard { max-height: calc(100dvh - 16px); }
+    #victoryArt { max-height: 24dvh; }
   }
 
-  @media (max-width:370px) {
-    body { padding:7px; }
-    .controlDeck { gap:8px; padding-left:2px; padding-right:2px; }
-    .fightBtn { width:54px; flex-basis:54px; }
-    .specialCharge { width:54px; }
+  @media (max-width: 370px) {
+    body { padding: 7px; }
+    .controlDeck { gap: 8px; padding-left: 2px; padding-right: 2px; }
+    .fightBtn { width: 54px; flex-basis: 54px; }
+    .specialCharge { width: 54px; }
   }
 </style>
 </head>
@@ -473,16 +489,17 @@
     <div class="arena">
       <canvas id="game" width="960" height="540"></canvas>
       <div id="toast"></div>
+    </div>
 
-      <div id="resultOverlay">
-        <div class="resultCard">
-          <h2 id="resultTitle">VICTORY!</h2>
-          <canvas id="victoryArt" width="700" height="300" aria-label="Winner celebrating"></canvas>
-          <div id="resultSubtitle"></div>
-          <div class="resultActions">
-            <button id="rematchBtn" class="smallbtn primary">Rematch</button>
-            <button id="chooseBtn" class="smallbtn">Choose fight</button>
-          </div>
+    <!-- The result overlay is intentionally outside .arena. -->
+    <div id="resultOverlay">
+      <div class="resultCard">
+        <h2 id="resultTitle">VICTORY!</h2>
+        <canvas id="victoryArt" width="700" height="300" aria-label="Winner celebrating"></canvas>
+        <div id="resultSubtitle"></div>
+        <div class="resultActions">
+          <button id="rematchBtn" class="smallbtn primary">Rematch</button>
+          <button id="chooseBtn" class="smallbtn">Choose fight</button>
         </div>
       </div>
     </div>
@@ -540,31 +557,31 @@
   ];
 
   const $ = id => document.getElementById(id);
-  const canvas=$("game");
-  const ctx=canvas.getContext("2d");
-  const victoryCanvas=$("victoryArt");
-  const victoryCtx=victoryCanvas.getContext("2d");
+  const canvas = $("game");
+  const ctx = canvas.getContext("2d");
+  const victoryCanvas = $("victoryArt");
+  const victoryCtx = victoryCanvas.getContext("2d");
 
-  const joy={x:0,y:0};
-  const keys={left:false,right:false,up:false,down:false};
+  const joy = {x:0,y:0};
+  const keys = {left:false,right:false,up:false,down:false};
 
-  let friendIndex=0;
-  let animalIndex=0;
-  let game=null;
-  let lastTime=0;
-  let floating=[];
-  let shake=0;
+  let friendIndex = 0;
+  let animalIndex = 0;
+  let game = null;
+  let lastTime = 0;
+  let floating = [];
+  let shake = 0;
 
-  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
 
   function renderCards() {
-    $("friendCards").innerHTML=friends.map((f,i)=>
+    $("friendCards").innerHTML = friends.map((f,i) =>
       `<button class="card ${i===friendIndex?"selected":""}" data-f="${i}">
         <span class="icon">${f.face}</span><strong>${f.name}</strong>
       </button>`
     ).join("");
 
-    $("animalCards").innerHTML=animals.map((a,i)=>
+    $("animalCards").innerHTML = animals.map((a,i) =>
       `<button class="card ${i===animalIndex?"selected":""}" data-a="${i}">
         <span class="icon">${a.icon}</span>
         <strong>${a.name}</strong>
@@ -572,16 +589,16 @@
       </button>`
     ).join("");
 
-    document.querySelectorAll("[data-f]").forEach(button=>{
-      button.onclick=()=>{
-        friendIndex=Number(button.dataset.f);
+    document.querySelectorAll("[data-f]").forEach(button => {
+      button.onclick = () => {
+        friendIndex = Number(button.dataset.f);
         renderCards();
       };
     });
 
-    document.querySelectorAll("[data-a]").forEach(button=>{
-      button.onclick=()=>{
-        animalIndex=Number(button.dataset.a);
+    document.querySelectorAll("[data-a]").forEach(button => {
+      button.onclick = () => {
+        animalIndex = Number(button.dataset.a);
         renderCards();
       };
     });
@@ -590,10 +607,10 @@
   renderCards();
 
   function announce(text,seconds=1.1) {
-    if(!game) return;
-    game.toast=text;
-    game.toastTime=seconds;
-    $("toast").textContent=text;
+    if (!game) return;
+    game.toast = text;
+    game.toastTime = seconds;
+    $("toast").textContent = text;
   }
 
   function pop(text,x,y,color="#fff") {
@@ -601,26 +618,26 @@
   }
 
   function drawVictoryIllustration(playerWon) {
-    const c=victoryCtx;
-    const w=victoryCanvas.width;
-    const h=victoryCanvas.height;
-    const winnerName=playerWon?game.f.name:game.a.name;
-    const winnerIcon=playerWon?game.f.face:game.a.icon;
+    const c = victoryCtx;
+    const w = victoryCanvas.width;
+    const h = victoryCanvas.height;
+    const winnerName = playerWon ? game.f.name : game.a.name;
+    const winnerIcon = playerWon ? game.f.face : game.a.icon;
 
     c.clearRect(0,0,w,h);
 
-    const bg=c.createLinearGradient(0,0,0,h);
+    const bg = c.createLinearGradient(0,0,0,h);
     bg.addColorStop(0,"#263c7a");
     bg.addColorStop(1,"#11182f");
-    c.fillStyle=bg;
+    c.fillStyle = bg;
     c.fillRect(0,0,w,h);
 
-    // Radiating arcade victory rays.
+    // Arcade-style rays.
     c.save();
     c.translate(w/2,h/2);
-    for(let i=0;i<16;i++) {
+    for (let i=0;i<16;i++) {
       c.rotate(Math.PI/8);
-      c.fillStyle=i%2?"#ffe23d12":"#54caff12";
+      c.fillStyle = i%2 ? "#ffe23d12" : "#54caff12";
       c.beginPath();
       c.moveTo(0,0);
       c.lineTo(-30,-250);
@@ -631,36 +648,35 @@
     c.restore();
 
     // Confetti.
-    const colours=["#ffe23d","#ff4565","#25caff","#6fff9d","#fff"];
-    for(let i=0;i<45;i++) {
-      const x=(i*83+31)%w;
-      const y=(i*47+17)%145;
+    const colours = ["#ffe23d","#ff4565","#25caff","#6fff9d","#fff"];
+    for (let i=0;i<45;i++) {
+      const x = (i*83+31)%w;
+      const y = (i*47+17)%145;
       c.save();
       c.translate(x,y);
       c.rotate((i%5)*.35);
-      c.fillStyle=colours[i%colours.length];
+      c.fillStyle = colours[i%colours.length];
       c.fillRect(-4,-7,8,14);
       c.restore();
     }
 
-    // Stage platform.
-    c.fillStyle="#283c51";
+    // Celebration platform.
+    c.fillStyle = "#283c51";
     c.fillRect(0,h-48,w,48);
-    c.fillStyle="#88a842";
+    c.fillStyle = "#88a842";
     c.fillRect(0,h-48,w,8);
-    c.fillStyle="#d4b567";
+    c.fillStyle = "#d4b567";
     c.fillRect(0,h-34,w,4);
 
-    // Winner's celebratory pose.
-    c.textAlign="center";
-    c.textBaseline="middle";
-    c.font="110px serif";
+    // Winner portrait/animal and celebratory marks.
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = "110px serif";
     c.fillText(winnerIcon,w/2,h/2+13);
 
-    // Raised cartoon arms / victory marks for either kind of winner.
-    c.strokeStyle="#ffe23d";
-    c.lineWidth=10;
-    c.lineCap="round";
+    c.strokeStyle = "#ffe23d";
+    c.lineWidth = 10;
+    c.lineCap = "round";
     c.beginPath();
     c.moveTo(w/2-77,h/2-9);
     c.lineTo(w/2-125,h/2-60);
@@ -668,20 +684,20 @@
     c.lineTo(w/2+125,h/2-60);
     c.stroke();
 
-    c.fillStyle="#fff";
-    c.font="bold 24px system-ui";
+    c.fillStyle = "#fff";
+    c.font = "bold 24px system-ui";
     c.fillText("★  VICTORY!  ★",w/2,32);
 
-    c.fillStyle="#ffe23d";
-    c.font="bold 26px system-ui";
+    c.fillStyle = "#ffe23d";
+    c.font = "bold 26px system-ui";
     c.fillText(winnerName.toUpperCase(),w/2,h-19);
   }
 
   function startFight() {
-    const f=friends[friendIndex];
-    const a=animals[animalIndex];
+    const f = friends[friendIndex];
+    const a = animals[animalIndex];
 
-    game={
+    game = {
       f,a,time:60,ended:false,
       toast:"FIGHT!",toastTime:1.2,
       special:0,
@@ -699,233 +715,236 @@
       }
     };
 
-    floating=[];
-    shake=0;
-    joy.x=0;
-    joy.y=0;
-    Object.keys(keys).forEach(key=>keys[key]=false);
+    floating = [];
+    shake = 0;
+    joy.x = 0;
+    joy.y = 0;
+    Object.keys(keys).forEach(key => keys[key]=false);
 
-    $("selectScreen").style.display="none";
-    $("gameScreen").style.display="block";
-    $("resultOverlay").style.display="none";
-    $("playerLabel").textContent=f.name.toUpperCase();
-    $("enemyLabel").textContent=a.name.toUpperCase();
-    $("toast").textContent="FIGHT!";
-    $("chargeFill").style.width="0%";
+    $("selectScreen").style.display = "none";
+    $("gameScreen").style.display = "block";
+    $("resultOverlay").style.display = "none";
+    $("playerLabel").textContent = f.name.toUpperCase();
+    $("enemyLabel").textContent = a.name.toUpperCase();
+    $("toast").textContent = "FIGHT!";
+    $("chargeFill").style.width = "0%";
     $("specialBtn").classList.remove("ready");
     resetStick();
 
-    lastTime=0;
+    lastTime = 0;
     requestAnimationFrame(loop);
   }
 
-  $("startBtn").onclick=startFight;
-  $("rematchBtn").onclick=startFight;
+  $("startBtn").onclick = startFight;
+  $("rematchBtn").onclick = startFight;
 
   function chooseAnotherFight() {
-    game=null;
-    $("gameScreen").style.display="none";
-    $("selectScreen").style.display="block";
+    game = null;
+    $("resultOverlay").style.display = "none";
+    $("gameScreen").style.display = "none";
+    $("selectScreen").style.display = "block";
     resetStick();
   }
 
-  $("chooseBtn").onclick=chooseAnotherFight;
+  $("chooseBtn").onclick = chooseAnotherFight;
 
   function finish(playerWon) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    game.ended=true;
-    shake=0;
-    joy.x=0;
-    joy.y=0;
-    $("toast").textContent="";
+    game.ended = true;
+    shake = 0;
+    joy.x = 0;
+    joy.y = 0;
+    $("toast").textContent = "";
 
-    $("resultTitle").textContent=playerWon
+    $("resultTitle").textContent = playerWon
       ? `${game.f.name.toUpperCase()} WINS!`
       : `${game.a.name.toUpperCase()} WINS!`;
 
-    $("resultSubtitle").textContent=playerWon
+    $("resultSubtitle").textContent = playerWon
       ? `${game.f.name} celebrates the win!`
       : `${game.a.name} claims the arena!`;
 
     drawVictoryIllustration(playerWon);
-    $("resultOverlay").style.display="flex";
+    $("resultOverlay").style.display = "flex";
+
+    // Draw a still frame. The fight loop will not continue.
     draw();
   }
 
   function hitEnemy(damage,stun) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const e=game.e;
-    e.hp=Math.max(0,e.hp-damage);
-    e.stun=Math.max(e.stun,stun);
-    game.special=clamp(game.special+24,0,100);
-    shake=4;
+    const e = game.e;
+    e.hp = Math.max(0,e.hp-damage);
+    e.stun = Math.max(e.stun,stun);
+    game.special = clamp(game.special+24,0,100);
+    shake = 4;
     pop("BONK!",e.x,worldY(e.z)-78,"#fff");
 
-    if(e.hp<=0) finish(true);
+    if (e.hp<=0) finish(true);
   }
 
   function hitPlayer(damage) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    p.hp=Math.max(0,p.hp-damage);
-    p.stun=.28;
-    shake=6;
+    const p = game.p;
+    p.hp = Math.max(0,p.hp-damage);
+    p.stun = .28;
+    shake = 6;
     pop("OUCH!",p.x,worldY(p.z)-78,"#ffb3a4");
 
-    if(p.hp<=0) finish(false);
+    if (p.hp<=0) finish(false);
   }
 
   function jump() {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    if(p.jumpY===0) {
-      p.vy=-520;
-      p.jumpY=-1;
+    const p = game.p;
+    if (p.jumpY===0) {
+      p.vy = -520;
+      p.jumpY = -1;
     }
   }
 
   function startPlayerAttack(special=false) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    if(p.attack || p.attackCd>0) return;
+    const p = game.p;
+    if (p.attack || p.attackCd>0) return;
 
-    if(special && game.special<100) {
+    if (special && game.special<100) {
       announce("SPECIAL NOT READY!");
       return;
     }
 
-    if(special) {
-      game.special=0;
-      $("chargeFill").style.width="0%";
+    if (special) {
+      game.special = 0;
+      $("chargeFill").style.width = "0%";
       $("specialBtn").classList.remove("ready");
       announce(game.f.special.toUpperCase()+"!");
     }
 
-    p.attack={time:0,hit:false,special};
-    p.attackCd=special?.85:.38;
+    p.attack = {time:0,hit:false,special};
+    p.attackCd = special ? .85 : .38;
   }
 
   function resolvePlayerAttack() {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    const e=game.e;
-    const special=p.attack.special;
-    const reach=special?265:132;
-    const sameLane=Math.abs(p.z-e.z)<.20;
+    const p = game.p;
+    const e = game.e;
+    const special = p.attack.special;
+    const reach = special ? 265 : 132;
+    const sameLane = Math.abs(p.z-e.z)<.20;
 
-    if(Math.abs(p.x-e.x)<=reach && sameLane) {
+    if (Math.abs(p.x-e.x)<=reach && sameLane) {
       hitEnemy(special?25:10,special?.78:.3);
-      if(special) pop(game.f.fx,e.x,worldY(e.z)-103,"#ffe23d");
+      if (special) pop(game.f.fx,e.x,worldY(e.z)-103,"#ffe23d");
     } else {
       pop("WHIFF!",p.x+p.face*42,worldY(p.z)-70,"#cde7ff");
     }
   }
 
   function beginSwipe() {
-    const e=game.e;
-    e.mode="swipeWindup";
-    e.modeTime=.68-Math.min(.16,game.a.diff*.035);
+    const e = game.e;
+    e.mode = "swipeWindup";
+    e.modeTime = .68-Math.min(.16,game.a.diff*.035);
     announce(game.a.attack+"!",e.modeTime);
   }
 
   function resolveSwipe() {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    const e=game.e;
-    const close=Math.abs(p.x-e.x)<145;
-    const sameLane=Math.abs(p.z-e.z)<.20;
-    const airborne=p.jumpY<0;
+    const p = game.p;
+    const e = game.e;
+    const close = Math.abs(p.x-e.x)<145;
+    const sameLane = Math.abs(p.z-e.z)<.20;
+    const airborne = p.jumpY<0;
 
-    if(close && sameLane && !airborne) {
+    if (close && sameLane && !airborne) {
       hitPlayer(game.a.power);
     } else {
-      game.special=clamp(game.special+14,0,100);
+      game.special = clamp(game.special+14,0,100);
       pop("DODGED!",p.x,worldY(p.z)-90,"#6ef0ff");
       announce("NICE DODGE!");
     }
   }
 
   function beginRetreat() {
-    const e=game.e;
-    e.mode="retreat";
-    e.modeTime=.82;
-    e.chargeHit=false;
-    e.face=e.x>=game.p.x?1:-1;
+    const e = game.e;
+    e.mode = "retreat";
+    e.modeTime = .82;
+    e.chargeHit = false;
+    e.face = e.x>=game.p.x ? 1 : -1;
     announce("IT'S BACKING OFF!",.9);
   }
 
   function beginChargeWindup() {
-    const e=game.e;
-    e.mode="chargeWindup";
-    e.modeTime=Math.max(.62,1.05-game.a.diff*.085);
-    e.chargeDirection=game.p.x<e.x?-1:1;
-    e.face=e.chargeDirection;
-    e.chargeHit=false;
+    const e = game.e;
+    e.mode = "chargeWindup";
+    e.modeTime = Math.max(.62,1.05-game.a.diff*.085);
+    e.chargeDirection = game.p.x<e.x ? -1 : 1;
+    e.face = e.chargeDirection;
+    e.chargeHit = false;
     announce("CHARGE INCOMING — DODGE!",e.modeTime);
   }
 
   function beginCharge() {
-    const e=game.e;
-    e.mode="charge";
-    e.modeTime=.72;
-    e.chargeHit=false;
-    e.chargeDirection=game.p.x<e.x?-1:1;
-    e.face=e.chargeDirection;
+    const e = game.e;
+    e.mode = "charge";
+    e.modeTime = .72;
+    e.chargeHit = false;
+    e.chargeDirection = game.p.x<e.x ? -1 : 1;
+    e.face = e.chargeDirection;
     announce("CHARGE!",.55);
   }
 
   function resolveChargeCrossing(oldX,newX) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    const e=game.e;
-    const crossed=(oldX-p.x)*(newX-p.x)<=0;
-    const sameLane=Math.abs(p.z-e.z)<.24;
-    const airborne=p.jumpY<0;
+    const p = game.p;
+    const e = game.e;
+    const crossed = (oldX-p.x)*(newX-p.x)<=0;
+    const sameLane = Math.abs(p.z-e.z)<.24;
+    const airborne = p.jumpY<0;
 
-    if(crossed && sameLane && !airborne && !e.chargeHit) {
-      e.chargeHit=true;
+    if (crossed && sameLane && !airborne && !e.chargeHit) {
+      e.chargeHit = true;
       hitPlayer(game.a.power+3);
-    } else if(crossed && !e.chargeHit) {
-      e.chargeHit=true;
-      game.special=clamp(game.special+20,0,100);
+    } else if (crossed && !e.chargeHit) {
+      e.chargeHit = true;
+      game.special = clamp(game.special+20,0,100);
       pop("CHARGE DODGED!",p.x,worldY(p.z)-92,"#6ef0ff");
       announce("NICE DODGE!");
     }
   }
 
   function updateEnemy(dt) {
-    const e=game.e;
-    const p=game.p;
-    const a=game.a;
+    const e = game.e;
+    const p = game.p;
+    const a = game.a;
 
-    if(e.stun>0) {
-      e.stun-=dt;
+    if (e.stun>0) {
+      e.stun -= dt;
       return;
     }
 
-    if(e.mode==="chase") {
-      const dx=p.x-e.x;
-      const dz=p.z-e.z;
-      e.face=dx<0?-1:1;
+    if (e.mode==="chase") {
+      const dx = p.x-e.x;
+      const dz = p.z-e.z;
+      e.face = dx<0 ? -1 : 1;
 
-      if(Math.abs(dx)>118) e.x+=e.face*a.speed*88*dt;
-      if(Math.abs(dz)>.08) e.z+=Math.sign(dz)*.32*dt;
+      if (Math.abs(dx)>118) e.x += e.face*a.speed*88*dt;
+      if (Math.abs(dz)>.08) e.z += Math.sign(dz)*.32*dt;
 
-      e.x=clamp(e.x,60,900);
-      e.z=clamp(e.z,.22,.94);
-      e.attackCd-=dt;
+      e.x = clamp(e.x,60,900);
+      e.z = clamp(e.z,.22,.94);
+      e.attackCd -= dt;
 
-      if(e.attackCd<=0 && Math.abs(dx)<205 && Math.abs(dz)<.27) {
+      if (e.attackCd<=0 && Math.abs(dx)<205 && Math.abs(dz)<.27) {
         beginSwipe();
-      } else if(
+      } else if (
         e.attackCd<=0 &&
         game.swipesSinceCharge>=Math.max(1,4-a.diff)
       ) {
@@ -934,165 +953,166 @@
       return;
     }
 
-    if(e.mode==="swipeWindup") {
-      e.modeTime-=dt;
-      if(e.modeTime<=0) {
+    if (e.mode==="swipeWindup") {
+      e.modeTime -= dt;
+      if (e.modeTime<=0) {
         resolveSwipe();
-        if(!game.ended) {
-          e.mode="swipeRecovery";
-          e.modeTime=.48;
+        if (!game.ended) {
+          e.mode = "swipeRecovery";
+          e.modeTime = .48;
         }
       }
       return;
     }
 
-    if(e.mode==="swipeRecovery") {
-      e.modeTime-=dt;
-      if(e.modeTime<=0) {
-        e.mode="chase";
-        e.attackCd=Math.max(.65,1.35-a.diff*.1);
+    if (e.mode==="swipeRecovery") {
+      e.modeTime -= dt;
+      if (e.modeTime<=0) {
+        e.mode = "chase";
+        e.attackCd = Math.max(.65,1.35-a.diff*.1);
         game.swipesSinceCharge++;
       }
       return;
     }
 
-    if(e.mode==="retreat") {
-      e.modeTime-=dt;
-      e.x+=e.face*a.speed*105*dt;
-      e.x=clamp(e.x,55,905);
+    if (e.mode==="retreat") {
+      e.modeTime -= dt;
+      e.x += e.face*a.speed*105*dt;
+      e.x = clamp(e.x,55,905);
 
-      if(e.modeTime<=0) beginChargeWindup();
+      if (e.modeTime<=0) beginChargeWindup();
       return;
     }
 
-    if(e.mode==="chargeWindup") {
-      e.modeTime-=dt;
-      if(e.modeTime<=0) beginCharge();
+    if (e.mode==="chargeWindup") {
+      e.modeTime -= dt;
+      if (e.modeTime<=0) beginCharge();
       return;
     }
 
-    if(e.mode==="charge") {
-      const oldX=e.x;
-      const dashSpeed=750+a.diff*65;
-      e.x=clamp(e.x+e.chargeDirection*dashSpeed*dt,40,920);
+    if (e.mode==="charge") {
+      const oldX = e.x;
+      const dashSpeed = 750+a.diff*65;
+      e.x = clamp(e.x+e.chargeDirection*dashSpeed*dt,40,920);
       resolveChargeCrossing(oldX,e.x);
 
-      if(!game || game.ended) return;
+      if (!game || game.ended) return;
 
-      e.modeTime-=dt;
-      const reachedEdge=e.x<=45||e.x>=915;
+      e.modeTime -= dt;
+      const reachedEdge = e.x<=45 || e.x>=915;
 
-      if(e.modeTime<=0||reachedEdge) {
-        e.mode="chargeRecovery";
-        e.modeTime=.85;
+      if (e.modeTime<=0 || reachedEdge) {
+        e.mode = "chargeRecovery";
+        e.modeTime = .85;
       }
       return;
     }
 
-    if(e.mode==="chargeRecovery") {
-      e.modeTime-=dt;
-      if(e.modeTime<=0) {
-        e.mode="chase";
-        e.attackCd=.8;
-        game.swipesSinceCharge=0;
+    if (e.mode==="chargeRecovery") {
+      e.modeTime -= dt;
+      if (e.modeTime<=0) {
+        e.mode = "chase";
+        e.attackCd = .8;
+        game.swipesSinceCharge = 0;
       }
     }
   }
 
   function update(dt) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const p=game.p;
-    game.time-=dt;
+    const p = game.p;
+    game.time -= dt;
 
-    if(game.time<=0) {
-      game.time=0;
+    if (game.time<=0) {
+      game.time = 0;
       finish(p.hp/p.max>=game.e.hp/game.e.max);
       return;
     }
 
-    if(p.attackCd>0) p.attackCd-=dt;
-    if(p.stun>0) p.stun-=dt;
+    if (p.attackCd>0) p.attackCd -= dt;
+    if (p.stun>0) p.stun -= dt;
 
-    const dx=clamp(joy.x+(keys.right?1:0)-(keys.left?1:0),-1,1);
-    const dz=clamp(joy.y+(keys.down?1:0)-(keys.up?1:0),-1,1);
+    const dx = clamp(joy.x+(keys.right?1:0)-(keys.left?1:0),-1,1);
+    const dz = clamp(joy.y+(keys.down?1:0)-(keys.up?1:0),-1,1);
 
-    if(p.stun<=0) {
-      p.x=clamp(p.x+dx*285*dt,48,912);
-      p.z=clamp(p.z+dz*.72*dt,.22,.94);
+    if (p.stun<=0) {
+      p.x = clamp(p.x+dx*285*dt,48,912);
+      p.z = clamp(p.z+dz*.72*dt,.22,.94);
     }
 
-    if(p.jumpY<0) {
-      p.vy+=1450*dt;
-      p.jumpY+=p.vy*dt;
+    // Time-based jump animation.
+    if (p.jumpY<0) {
+      p.vy += 1450*dt;
+      p.jumpY += p.vy*dt;
 
-      if(p.jumpY>=0) {
-        p.jumpY=0;
-        p.vy=0;
+      if (p.jumpY>=0) {
+        p.jumpY = 0;
+        p.vy = 0;
       }
     }
 
-    p.face=game.e.x>=p.x?1:-1;
+    p.face = game.e.x>=p.x ? 1 : -1;
 
-    if(p.attack) {
-      p.attack.time+=dt;
+    if (p.attack) {
+      p.attack.time += dt;
 
-      if(!p.attack.hit && p.attack.time>=.16) {
-        p.attack.hit=true;
+      if (!p.attack.hit && p.attack.time>=.16) {
+        p.attack.hit = true;
         resolvePlayerAttack();
       }
 
-      if(game && !game.ended && p.attack && p.attack.time>=.39) {
-        p.attack=null;
+      if (game && !game.ended && p.attack && p.attack.time>=.39) {
+        p.attack = null;
       }
     }
 
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
     updateEnemy(dt);
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    if(game.toastTime>0) {
-      game.toastTime-=dt;
-      if(game.toastTime<=0) $("toast").textContent="";
+    if (game.toastTime>0) {
+      game.toastTime -= dt;
+      if (game.toastTime<=0) $("toast").textContent="";
     }
 
-    floating.forEach(item=>{
-      item.y-=34*dt;
-      item.life-=dt;
+    floating.forEach(item => {
+      item.y -= 34*dt;
+      item.life -= dt;
     });
-    floating=floating.filter(item=>item.life>0);
+    floating = floating.filter(item => item.life>0);
 
-    shake=Math.max(0,shake-34*dt);
+    shake = Math.max(0,shake-34*dt);
 
-    $("playerHealth").style.width=(p.hp/p.max*100)+"%";
-    $("enemyHealth").style.width=(game.e.hp/game.e.max*100)+"%";
-    $("timer").textContent=Math.ceil(game.time);
-    $("chargeFill").style.width=game.special+"%";
+    $("playerHealth").style.width = (p.hp/p.max*100)+"%";
+    $("enemyHealth").style.width = (game.e.hp/game.e.max*100)+"%";
+    $("timer").textContent = Math.ceil(game.time);
+    $("chargeFill").style.width = game.special+"%";
     $("specialBtn").classList.toggle("ready",game.special>=100);
   }
 
-  // Every lane is on the foreground floor, below the mountain/tree artwork.
+  // All lanes stay on the foreground floor beneath the background scenery.
   function worldY(z) {
     return 424+(z-.22)*105;
   }
 
   function drawBackground() {
-    const a=game.a;
-    const grad=ctx.createLinearGradient(0,0,0,540);
+    const a = game.a;
+    const grad = ctx.createLinearGradient(0,0,0,540);
     grad.addColorStop(0,a.sky);
     grad.addColorStop(.67,"#f1d797");
     grad.addColorStop(1,a.ground);
-    ctx.fillStyle=grad;
+    ctx.fillStyle = grad;
     ctx.fillRect(0,0,960,540);
 
-    ctx.fillStyle="#ffe996";
+    ctx.fillStyle = "#ffe996";
     ctx.beginPath();
     ctx.arc(765,115,54,0,Math.PI*2);
     ctx.fill();
 
     // Background mountains.
-    ctx.fillStyle="#4d6280";
+    ctx.fillStyle = "#4d6280";
     ctx.beginPath();
     ctx.moveTo(0,340);
     ctx.lineTo(145,140);
@@ -1105,7 +1125,7 @@
     ctx.lineTo(0,435);
     ctx.fill();
 
-    ctx.fillStyle="#8297a0";
+    ctx.fillStyle = "#8297a0";
     ctx.beginPath();
     ctx.moveTo(85,330);
     ctx.lineTo(145,140);
@@ -1117,22 +1137,22 @@
     ctx.fill();
 
     // Distant trees.
-    for(let i=0;i<14;i++) {
-      const x=i*78+15;
-      const y=325+(i%3)*13;
-      ctx.fillStyle=i%2?"#27553e":"#356947";
+    for (let i=0;i<14;i++) {
+      const x = i*78+15;
+      const y = 325+(i%3)*13;
+      ctx.fillStyle = i%2 ? "#27553e" : "#356947";
       ctx.fillRect(x,y,11,94);
       ctx.fillRect(x-15,y+10,41,18);
       ctx.fillRect(x-9,y-8,29,20);
     }
 
-    // Foreground floor covers the lower edge of background scenery.
-    ctx.fillStyle=a.ground;
+    // Foreground ground covers the lower scenery.
+    ctx.fillStyle = a.ground;
     ctx.fillRect(0,405,960,135);
 
-    // Perspective lane marks stay on the foreground floor.
-    ctx.strokeStyle="#ffffff3b";
-    ctx.lineWidth=2;
+    // Lane guides are on the playable floor.
+    ctx.strokeStyle = "#ffffff3b";
+    ctx.lineWidth = 2;
     ctx.setLineDash([8,10]);
 
     ctx.beginPath();
@@ -1147,39 +1167,39 @@
 
     ctx.setLineDash([]);
 
-    for(let i=0;i<100;i++) {
-      ctx.fillStyle=i%2?"#e7cd79":"#466542";
+    for (let i=0;i<100;i++) {
+      ctx.fillStyle = i%2 ? "#e7cd79" : "#466542";
       ctx.fillRect((i*97)%960,432+((i*41)%87),3+(i%4),2);
     }
 
-    ctx.fillStyle="#293243";
+    ctx.fillStyle = "#293243";
     ctx.fillRect(0,520,960,20);
 
-    ctx.fillStyle="#fff";
-    ctx.font="bold 14px monospace";
-    ctx.textAlign="center";
-    ctx.fillText(game.a.stage.toUpperCase(),480,510);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 14px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(a.stage.toUpperCase(),480,510);
   }
 
   function drawHuman(p) {
-    const base=worldY(p.z);
-    const scale=.72+p.z*.42;
-    const jumpOffset=p.jumpY||0;
+    const base = worldY(p.z);
+    const scale = .72+p.z*.42;
+    const jumpOffset = p.jumpY||0;
 
     ctx.save();
     ctx.translate(p.x,base+jumpOffset);
     ctx.scale(p.face*scale,scale);
 
-    const bob=Math.sin(performance.now()/115)*2;
+    const bob = Math.sin(performance.now()/115)*2;
 
-    ctx.fillStyle="#10101855";
+    ctx.fillStyle = "#10101855";
     ctx.beginPath();
     ctx.ellipse(0,7,39,8,0,0,Math.PI*2);
     ctx.fill();
 
-    ctx.strokeStyle="#17243a";
-    ctx.lineWidth=12;
-    ctx.lineCap="round";
+    ctx.strokeStyle = "#17243a";
+    ctx.lineWidth = 12;
+    ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(-8,-31);
     ctx.lineTo(-16,-5);
@@ -1189,16 +1209,16 @@
     ctx.lineTo(28,0);
     ctx.stroke();
 
-    ctx.fillStyle="#f0eee5";
+    ctx.fillStyle = "#f0eee5";
     ctx.beginPath();
     ctx.roundRect(-23,-77+bob,46,51,8);
     ctx.fill();
 
-    ctx.fillStyle="#2366bd";
+    ctx.fillStyle = "#2366bd";
     ctx.fillRect(-3,-75+bob,7,45);
 
-    ctx.strokeStyle="#e7b18a";
-    ctx.lineWidth=10;
+    ctx.strokeStyle = "#e7b18a";
+    ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.moveTo(-20,-67+bob);
     ctx.lineTo(-33,-51);
@@ -1208,66 +1228,66 @@
     ctx.lineTo(30,-42);
     ctx.stroke();
 
-    ctx.fillStyle="#d83348";
+    ctx.fillStyle = "#d83348";
     ctx.beginPath();
     ctx.arc(-29,-41,8,0,7);
     ctx.arc(30,-42,8,0,7);
     ctx.fill();
 
-    ctx.fillStyle="#e7b58e";
+    ctx.fillStyle = "#e7b58e";
     ctx.beginPath();
     ctx.arc(0,-91+bob,17,0,7);
     ctx.fill();
 
-    ctx.font="23px serif";
-    ctx.textAlign="center";
-    ctx.textBaseline="middle";
+    ctx.font = "23px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText(game.f.face,0,-94+bob);
 
-    if(p.attack) {
-      ctx.font="bold 30px monospace";
-      ctx.fillStyle=p.attack.special?"#ffe23d":"#fff";
-      ctx.fillText(p.attack.special?game.f.fx:"✦",48,-72);
+    if (p.attack) {
+      ctx.font = "bold 30px monospace";
+      ctx.fillStyle = p.attack.special ? "#ffe23d" : "#fff";
+      ctx.fillText(p.attack.special ? game.f.fx : "✦",48,-72);
     }
 
     ctx.restore();
   }
 
   function drawAnimal(e) {
-    const base=worldY(e.z);
-    const scale=.76+e.z*.39;
+    const base = worldY(e.z);
+    const scale = .76+e.z*.39;
 
     ctx.save();
     ctx.translate(e.x,base);
     ctx.scale(e.face*scale,scale);
 
-    ctx.fillStyle="#10101855";
+    ctx.fillStyle = "#10101855";
     ctx.beginPath();
     ctx.ellipse(0,7,53,9,0,0,Math.PI*2);
     ctx.fill();
 
-    const size=game.a.diff>=3?88:78;
-    ctx.font=`${size}px serif`;
-    ctx.textAlign="center";
-    ctx.textBaseline="bottom";
+    const size = game.a.diff>=3 ? 88 : 78;
+    ctx.font = `${size}px serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
     ctx.fillText(game.a.icon,0,-1);
 
-    if(e.mode==="swipeWindup") {
-      ctx.font="bold 23px monospace";
-      ctx.fillStyle="#ff3d4f";
+    if (e.mode==="swipeWindup") {
+      ctx.font = "bold 23px monospace";
+      ctx.fillStyle = "#ff3d4f";
       ctx.fillText("!",0,-94);
     }
 
-    if(e.mode==="chargeWindup") {
-      ctx.font="bold 18px monospace";
-      ctx.fillStyle="#ff263f";
+    if (e.mode==="chargeWindup") {
+      ctx.font = "bold 18px monospace";
+      ctx.fillStyle = "#ff263f";
       ctx.fillText("⚡ CHARGING!",0,-106);
-      ctx.fillStyle="#ff3434";
+      ctx.fillStyle = "#ff3434";
       ctx.fillRect(-38,-100,76,5);
     }
 
-    if(e.stun>0) {
-      ctx.font="22px serif";
+    if (e.stun>0) {
+      ctx.font = "22px serif";
       ctx.fillText("⭐",0,-108);
     }
 
@@ -1275,147 +1295,147 @@
   }
 
   function draw() {
-    if(!game) return;
+    if (!game) return;
 
     ctx.save();
 
-    if(shake>0 && !game.ended) {
+    if (shake>0 && !game.ended) {
       ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
     }
 
     drawBackground();
 
-    const actors=[
+    const actors = [
       {kind:"player",z:game.p.z},
       {kind:"animal",z:game.e.z}
     ].sort((a,b)=>a.z-b.z);
 
-    for(const actor of actors) {
-      if(actor.kind==="player") drawHuman(game.p);
+    for (const actor of actors) {
+      if (actor.kind==="player") drawHuman(game.p);
       else drawAnimal(game.e);
     }
 
-    ctx.strokeStyle="#10294c";
-    ctx.lineWidth=5;
+    ctx.strokeStyle = "#10294c";
+    ctx.lineWidth = 5;
     ctx.strokeRect(4,4,952,532);
 
-    floating.forEach(item=>{
-      ctx.globalAlpha=clamp(item.life/.25,0,1);
-      ctx.fillStyle=item.color;
-      ctx.font="bold 21px monospace";
-      ctx.textAlign="center";
+    floating.forEach(item => {
+      ctx.globalAlpha = clamp(item.life/.25,0,1);
+      ctx.fillStyle = item.color;
+      ctx.font = "bold 21px monospace";
+      ctx.textAlign = "center";
       ctx.fillText(item.text,item.x,item.y);
-      ctx.globalAlpha=1;
+      ctx.globalAlpha = 1;
     });
 
     ctx.restore();
   }
 
   function loop(now) {
-    if(!game || game.ended) return;
+    if (!game || game.ended) return;
 
-    const dt=Math.min(.035,(now-lastTime)/1000||0);
-    lastTime=now;
+    const dt = Math.min(.035,(now-lastTime)/1000||0);
+    lastTime = now;
 
     update(dt);
     draw();
 
-    if(game && !game.ended) requestAnimationFrame(loop);
+    if (game && !game.ended) requestAnimationFrame(loop);
   }
 
-  // Virtual joystick.
-  const stick=$("stick");
-  const nub=$("stickNub");
-  let stickPointer=null;
+  // Virtual joystick: horizontal movement plus limited lane movement.
+  const stick = $("stick");
+  const nub = $("stickNub");
+  let stickPointer = null;
 
   function moveStick(event) {
-    const rect=stick.getBoundingClientRect();
-    const cx=rect.left+rect.width/2;
-    const cy=rect.top+rect.height/2;
+    const rect = stick.getBoundingClientRect();
+    const cx = rect.left+rect.width/2;
+    const cy = rect.top+rect.height/2;
 
-    let x=(event.clientX-cx)/(rect.width*.34);
-    let y=(event.clientY-cy)/(rect.height*.34);
-    const magnitude=Math.hypot(x,y);
+    let x = (event.clientX-cx)/(rect.width*.34);
+    let y = (event.clientY-cy)/(rect.height*.34);
+    const magnitude = Math.hypot(x,y);
 
-    if(magnitude>1) {
-      x/=magnitude;
-      y/=magnitude;
+    if (magnitude>1) {
+      x /= magnitude;
+      y /= magnitude;
     }
 
-    if(Math.abs(x)<.15) x=0;
-    if(Math.abs(y)<.17) y=0;
+    if (Math.abs(x)<.15) x=0;
+    if (Math.abs(y)<.17) y=0;
 
-    joy.x=x;
-    joy.y=y;
-    nub.style.left=(50+x*33)+"%";
-    nub.style.top=(50+y*33)+"%";
+    joy.x = x;
+    joy.y = y;
+    nub.style.left = (50+x*33)+"%";
+    nub.style.top = (50+y*33)+"%";
   }
 
   function resetStick() {
-    stickPointer=null;
-    joy.x=0;
-    joy.y=0;
-    nub.style.left="50%";
-    nub.style.top="50%";
+    stickPointer = null;
+    joy.x = 0;
+    joy.y = 0;
+    nub.style.left = "50%";
+    nub.style.top = "50%";
   }
 
-  stick.addEventListener("pointerdown",event=>{
+  stick.addEventListener("pointerdown",event => {
     event.preventDefault();
-    stickPointer=event.pointerId;
+    stickPointer = event.pointerId;
     stick.setPointerCapture(event.pointerId);
     moveStick(event);
   });
 
-  stick.addEventListener("pointermove",event=>{
-    if(event.pointerId===stickPointer) moveStick(event);
+  stick.addEventListener("pointermove",event => {
+    if (event.pointerId===stickPointer) moveStick(event);
   });
 
-  ["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
+  ["pointerup","pointercancel","lostpointercapture"].forEach(type => {
     stick.addEventListener(type,resetStick);
   });
 
   function bindButton(id,action) {
-    const button=$(id);
+    const button = $(id);
 
-    button.addEventListener("pointerdown",event=>{
+    button.addEventListener("pointerdown",event => {
       event.preventDefault();
       button.classList.add("pressed");
       action();
     });
 
-    ["pointerup","pointercancel","pointerleave"].forEach(type=>{
-      button.addEventListener(type,()=>button.classList.remove("pressed"));
+    ["pointerup","pointercancel","pointerleave"].forEach(type => {
+      button.addEventListener(type,() => button.classList.remove("pressed"));
     });
   }
 
   bindButton("jumpBtn",jump);
-  bindButton("attackBtn",()=>startPlayerAttack(false));
-  bindButton("specialBtn",()=>startPlayerAttack(true));
+  bindButton("attackBtn",() => startPlayerAttack(false));
+  bindButton("specialBtn",() => startPlayerAttack(true));
 
-  window.addEventListener("keydown",event=>{
-    const key=event.key.toLowerCase();
+  window.addEventListener("keydown",event => {
+    const key = event.key.toLowerCase();
 
-    if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(key)) {
+    if (["arrowleft","arrowright","arrowup","arrowdown"," "].includes(key)) {
       event.preventDefault();
     }
 
-    if(key==="a"||key==="arrowleft") keys.left=true;
-    if(key==="d"||key==="arrowright") keys.right=true;
-    if(key==="w"||key==="arrowup") keys.up=true;
-    if(key==="s"||key==="arrowdown") keys.down=true;
+    if (key==="a" || key==="arrowleft") keys.left=true;
+    if (key==="d" || key==="arrowright") keys.right=true;
+    if (key==="w" || key==="arrowup") keys.up=true;
+    if (key==="s" || key==="arrowdown") keys.down=true;
 
-    if(key===" "&&!event.repeat) jump();
-    if(key==="j"&&!event.repeat) startPlayerAttack(false);
-    if(key==="k"&&!event.repeat) startPlayerAttack(true);
+    if (key===" " && !event.repeat) jump();
+    if (key==="j" && !event.repeat) startPlayerAttack(false);
+    if (key==="k" && !event.repeat) startPlayerAttack(true);
   },{passive:false});
 
-  window.addEventListener("keyup",event=>{
-    const key=event.key.toLowerCase();
+  window.addEventListener("keyup",event => {
+    const key = event.key.toLowerCase();
 
-    if(key==="a"||key==="arrowleft") keys.left=false;
-    if(key==="d"||key==="arrowright") keys.right=false;
-    if(key==="w"||key==="arrowup") keys.up=false;
-    if(key==="s"||key==="arrowdown") keys.down=false;
+    if (key==="a" || key==="arrowleft") keys.left=false;
+    if (key==="d" || key==="arrowright") keys.right=false;
+    if (key==="w" || key==="arrowup") keys.up=false;
+    if (key==="s" || key==="arrowdown") keys.down=false;
   });
 })();
 </script>
