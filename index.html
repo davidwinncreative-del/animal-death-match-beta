@@ -5,22 +5,34 @@
 <title>Animal Death Match — Demo</title>
 <style>
   :root {
-    color-scheme:dark;
+    color-scheme: dark;
     --blue:#25caff;
     --yellow:#ffe23d;
   }
+
   * { box-sizing:border-box; }
-  html,body {
+
+  html, body {
     margin:0;
     min-height:100%;
     background:#070a18;
     color:#fff;
     font-family:system-ui,-apple-system,Segoe UI,sans-serif;
   }
+
   body { padding:10px; }
   button { font:inherit; }
-  .wrap { width:min(100%,1000px); margin:auto; }
-  header { text-align:center; margin:0 0 10px; }
+
+  .wrap {
+    width:min(100%,1000px);
+    margin:auto;
+  }
+
+  header {
+    text-align:center;
+    margin:0 0 10px;
+  }
+
   h1 {
     margin:0;
     font-size:clamp(25px,5vw,43px);
@@ -31,7 +43,14 @@
     color:#ffbd27;
     text-shadow:3px 3px #ef3150,5px 5px #131326;
   }
-  .tagline { color:#a8dfff; font-size:11px; letter-spacing:2px; margin-top:5px; }
+
+  .tagline {
+    color:#a8dfff;
+    font-size:11px;
+    letter-spacing:2px;
+    margin-top:5px;
+  }
+
   .panel {
     border:2px solid var(--blue);
     border-radius:14px;
@@ -39,9 +58,21 @@
     background:linear-gradient(145deg,#121b38,#090d20);
     box-shadow:0 0 14px #168aff44;
   }
-  h2 { color:var(--yellow); font-size:17px; margin:4px 0 9px; }
+
+  h2 {
+    color:var(--yellow);
+    font-size:17px;
+    margin:4px 0 9px;
+  }
+
   .section { margin:8px 0 17px; }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+
+  .cards {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:7px;
+  }
+
   .card {
     min-height:66px;
     border:1px solid #426a9d;
@@ -52,14 +83,17 @@
     padding:7px 4px;
     touch-action:manipulation;
   }
+
   .card .icon { font-size:23px; line-height:1; }
   .card strong { display:block; font-size:12px; margin-top:3px; }
   .card .difficulty { display:block; font-size:9px; color:#a9c7e8; margin-top:2px; }
+
   .card.selected {
     border:2px solid var(--yellow);
     background:#27305a;
     box-shadow:0 0 10px #ffdf3f77;
   }
+
   .start {
     width:100%;
     padding:13px;
@@ -74,30 +108,62 @@
     box-shadow:0 4px 0 #a94325;
     touch-action:manipulation;
   }
+
   .start:active { transform:translateY(2px); box-shadow:0 2px 0 #a94325; }
-  .hint { margin:9px 2px 0; color:#a5b7d2; font-size:12px; line-height:1.45; }
+
+  .hint {
+    margin:9px 2px 0;
+    color:#a5b7d2;
+    font-size:12px;
+    line-height:1.45;
+  }
+
   #gameScreen { display:none; }
+
   .hud {
     display:grid;
     grid-template-columns:1fr auto 1fr;
     gap:9px;
     align-items:center;
     width:100%;
-    margin:0 auto 5px;
+    margin:0 auto 6px;
     font-weight:900;
     font-size:12px;
   }
+
   .fighterHud { min-width:0; }
-  .fighterName { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; margin-bottom:3px; }
-  .meter { height:13px; border:1px solid #a9c3e3; border-radius:4px; overflow:hidden; background:#28334a; }
+
+  .fighterName {
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    margin-bottom:3px;
+  }
+
+  .meter {
+    height:13px;
+    border:1px solid #a9c3e3;
+    border-radius:4px;
+    overflow:hidden;
+    background:#28334a;
+  }
+
   .health {
     height:100%;
     width:100%;
     background:linear-gradient(90deg,#23e789,#b5ff48);
     transition:width .12s;
   }
+
   #enemyHealth { background:linear-gradient(90deg,#ffcd36,#ff3d5b); }
-  #timer { color:var(--yellow); font-size:17px; min-width:30px; text-align:center; }
+
+  #timer {
+    color:var(--yellow);
+    font-size:17px;
+    min-width:30px;
+    text-align:center;
+  }
+
   .arena {
     position:relative;
     overflow:hidden;
@@ -109,7 +175,14 @@
     box-shadow:0 0 14px #168aff55;
     touch-action:none;
   }
-  canvas { display:block; width:100%; height:100%; image-rendering:pixelated; }
+
+  canvas {
+    display:block;
+    width:100%;
+    height:100%;
+    image-rendering:pixelated;
+  }
+
   #toast {
     position:absolute;
     left:50%;
@@ -124,7 +197,7 @@
     white-space:nowrap;
   }
 
-  /* The scorecard appears over the arena only when the fight ends. */
+  /* Winner illustration and result card. */
   #resultOverlay {
     display:none;
     position:absolute;
@@ -132,41 +205,56 @@
     z-index:5;
     align-items:center;
     justify-content:center;
-    padding:14px;
-    background:#050916bd;
+    padding:12px;
+    background:#050916c9;
   }
+
   .resultCard {
-    width:min(92%,430px);
+    width:min(94%,520px);
     text-align:center;
-    padding:17px 14px;
+    padding:12px;
     border:3px solid var(--yellow);
     border-radius:16px;
     background:linear-gradient(145deg,#17234a,#090d20);
     box-shadow:0 0 25px #ffd83d88;
   }
+
   #resultTitle {
-    margin:0 0 6px;
+    margin:0 0 7px;
     color:var(--yellow);
-    font-size:clamp(25px,6vw,40px);
+    font-size:clamp(24px,6vw,38px);
     line-height:1;
     font-weight:1000;
     text-shadow:3px 3px #a52b3e;
   }
-  #resultSubtitle { color:#d9edff; font-weight:800; margin-bottom:12px; }
-  #scoreRows {
-    text-align:center;
-    font-size:15px;
-    line-height:1.45;
-    color:#fff;
-    border-top:1px solid #5773a7;
-    border-bottom:1px solid #5773a7;
-    padding:12px 5px;
-    margin:8px 0 12px;
+
+  #victoryArt {
+    width:100%;
+    height:auto;
+    display:block;
+    aspect-ratio: 2.35 / 1;
+    border:1px solid #6687ba;
+    border-radius:10px;
+    background:#111a34;
+    image-rendering:pixelated;
   }
-  .resultActions { display:flex; gap:8px; }
+
+  #resultSubtitle {
+    color:#d9edff;
+    font-weight:800;
+    margin:8px 0 11px;
+    font-size:13px;
+  }
+
+  .resultActions {
+    display:flex;
+    gap:10px;
+  }
+
   .smallbtn {
     flex:1;
-    padding:10px 7px;
+    min-height:44px;
+    padding:9px 7px;
     border:1px solid #7a9ccc;
     border-radius:9px;
     color:#fff;
@@ -175,25 +263,30 @@
     touch-action:manipulation;
     font-weight:800;
   }
+
   .smallbtn.primary {
     border-color:#ffe23d;
     color:#251800;
     background:linear-gradient(#ffe342,#ff9a1b);
   }
 
-  /* Controls sit in their own row below the arena. */
+  /*
+    Separate controls row below the arena.
+    Extra bottom spacing keeps fingers away from browser/navigation edges.
+  */
   .controlDeck {
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:12px;
-    padding:9px 2px 3px;
-    min-height:112px;
+    gap:14px;
+    padding:15px 5px 24px;
+    min-height:138px;
   }
+
   .stick {
     position:relative;
-    flex:0 0 clamp(86px,26vw,122px);
-    width:clamp(86px,26vw,122px);
+    flex:0 0 clamp(88px,25vw,120px);
+    width:clamp(88px,25vw,120px);
     aspect-ratio:1;
     border-radius:50%;
     border:3px solid #a9dfff99;
@@ -203,6 +296,7 @@
     user-select:none;
     -webkit-user-select:none;
   }
+
   .stick:before {
     content:"";
     position:absolute;
@@ -210,6 +304,7 @@
     border:1px dashed #a9dfff55;
     border-radius:50%;
   }
+
   .stickNub {
     position:absolute;
     left:50%;
@@ -223,6 +318,7 @@
     box-shadow:0 3px 9px #0009;
     pointer-events:none;
   }
+
   .stickLabel {
     position:absolute;
     width:100%;
@@ -234,72 +330,105 @@
     font-weight:900;
     pointer-events:none;
   }
+
   .actionArea {
     flex:1;
     min-width:0;
     display:flex;
     flex-direction:column;
     align-items:flex-end;
-    gap:5px;
+    gap:6px;
   }
+
   .specialCharge {
-    width:clamp(58px,17vw,78px);
+    width:clamp(58px,17vw,76px);
     text-align:center;
     font-size:9px;
     font-weight:1000;
     color:#fff6b1;
   }
-  .chargeTrack { height:8px; border:1px solid white; background:#28273a; border-radius:4px; overflow:hidden; }
+
+  .chargeTrack {
+    height:8px;
+    border:1px solid white;
+    background:#28273a;
+    border-radius:4px;
+    overflow:hidden;
+  }
+
   #chargeFill {
     height:100%;
     width:0%;
     background:linear-gradient(90deg,#ff8d1b,#fff34d);
     transition:width .12s;
   }
-  .buttonRow { display:flex; justify-content:flex-end; gap:clamp(5px,2vw,12px); width:100%; }
+
+  .buttonRow {
+    display:flex;
+    justify-content:flex-end;
+    gap:clamp(5px,1.7vw,11px);
+    width:100%;
+  }
+
   .fightBtn {
-    flex:0 1 clamp(58px,17vw,78px);
-    width:clamp(58px,17vw,78px);
+    flex:0 1 clamp(57px,16.5vw,76px);
+    width:clamp(57px,16.5vw,76px);
     aspect-ratio:1;
     border-radius:50%;
     border:2px solid #d4eaff;
     color:#fff;
     font-weight:1000;
-    font-size:clamp(9px,2.7vw,12px);
+    font-size:clamp(9px,2.5vw,12px);
     text-shadow:1px 2px #111;
     box-shadow:0 4px 0 #0007,0 0 8px #0008;
     touch-action:none;
     user-select:none;
     -webkit-user-select:none;
   }
-  .fightBtn:active,.fightBtn.pressed { transform:scale(.94); filter:brightness(1.35); }
+
+  .fightBtn:active,.fightBtn.pressed {
+    transform:scale(.94);
+    filter:brightness(1.35);
+  }
+
   #jumpBtn { background:linear-gradient(#397dec,#154092); }
   #attackBtn { background:linear-gradient(#ff675b,#a91640); }
   #specialBtn { background:linear-gradient(#ffd94c,#c96511); border-color:#fff1a4; }
-  #specialBtn.ready { box-shadow:0 0 16px #ffe23d,0 4px 0 #0007; animation:glow .7s infinite alternate; }
+
+  #specialBtn.ready {
+    box-shadow:0 0 16px #ffe23d,0 4px 0 #0007;
+    animation:glow .7s infinite alternate;
+  }
+
   @keyframes glow { to { filter:brightness(1.4); } }
-  .below { display:flex; gap:8px; margin-top:5px; }
-  .below .smallbtn { background:#10172c; }
 
   @media (min-width:650px) {
     .cards { grid-template-columns:repeat(5,1fr); }
-    .controlDeck { justify-content:center; gap:50px; }
-    .actionArea { flex:0 0 300px; }
+    .controlDeck { justify-content:center; gap:55px; }
+    .actionArea { flex:0 0 295px; }
   }
+
   @media (orientation:landscape) and (max-height:520px) {
     body { padding:4px; }
     header { display:none; }
-    .wrap { max-width:calc((100dvh - 160px)*1.7778); }
-    .controlDeck { min-height:82px; padding-top:4px; }
-    .stick { width:clamp(70px,16vh,92px); flex-basis:clamp(70px,16vh,92px); }
-    .fightBtn { width:clamp(50px,12vh,62px); flex-basis:clamp(50px,12vh,62px); }
-    .specialCharge { width:clamp(50px,12vh,62px); }
+    .wrap { max-width:calc((100dvh - 175px)*1.7778); }
+    .controlDeck { min-height:96px; padding:9px 5px 15px; }
+    .stick {
+      width:clamp(70px,15vh,90px);
+      flex-basis:clamp(70px,15vh,90px);
+    }
+    .fightBtn {
+      width:clamp(48px,11vh,61px);
+      flex-basis:clamp(48px,11vh,61px);
+    }
+    .specialCharge { width:clamp(48px,11vh,61px); }
   }
+
   @media (max-width:370px) {
     body { padding:7px; }
-    .controlDeck { gap:7px; }
-    .fightBtn { width:56px; flex-basis:56px; }
-    .specialCharge { width:56px; }
+    .controlDeck { gap:8px; padding-left:2px; padding-right:2px; }
+    .fightBtn { width:54px; flex-basis:54px; }
+    .specialCharge { width:54px; }
   }
 </style>
 </head>
@@ -315,10 +444,12 @@
       <h2>1. CHOOSE YOUR FIGHTER</h2>
       <div id="friendCards" class="cards"></div>
     </div>
+
     <div class="section">
       <h2>2. CHOOSE AN ANIMAL &amp; ITS TERRAIN</h2>
       <div id="animalCards" class="cards"></div>
     </div>
+
     <button id="startBtn" class="start">Start the fight!</button>
     <p class="hint">
       Move with the joystick. Left/right moves across the arena; up/down changes lane.
@@ -346,8 +477,8 @@
       <div id="resultOverlay">
         <div class="resultCard">
           <h2 id="resultTitle">VICTORY!</h2>
+          <canvas id="victoryArt" width="700" height="300" aria-label="Winner celebrating"></canvas>
           <div id="resultSubtitle"></div>
-          <div id="scoreRows"></div>
           <div class="resultActions">
             <button id="rematchBtn" class="smallbtn primary">Rematch</button>
             <button id="chooseBtn" class="smallbtn">Choose fight</button>
@@ -361,6 +492,7 @@
         <div class="stickLabel">MOVE</div>
         <div id="stickNub" class="stickNub"></div>
       </div>
+
       <div class="actionArea">
         <div class="specialCharge">
           SPECIAL
@@ -372,11 +504,6 @@
           <button id="specialBtn" class="fightBtn">SPECIAL</button>
         </div>
       </div>
-    </div>
-
-    <div class="below">
-      <button id="rematchBelow" class="smallbtn">Rematch</button>
-      <button id="chooseBelow" class="smallbtn">Choose another fight</button>
     </div>
 
     <p class="hint">
@@ -412,60 +539,12 @@
     {name:"Horse",icon:"🐎",stage:"Ranch",sky:"#73bfff",ground:"#78a34a",diff:4,hp:150,speed:1.5,power:14,attack:"THUNDERING CHARGE"}
   ];
 
-  const friendTraits = {
-    Alan: {
-      strength:"climbing instincts",
-      weakness:"his weakness for literature"
-    },
-    Luke: {
-      strength:"a scientific game plan",
-      weakness:"his lungs"
-    },
-    Rick: {
-      strength:"running fitness",
-      weakness:"that 9pm bedtime"
-    },
-    Jason: {
-      strength:"a killer guitar solo",
-      weakness:"Australian doctors"
-    },
-    Callum: {
-      strength:"unorthodox whimsy",
-      weakness:"even more whimsy"
-    },
-    Alastair: {
-      strength:"alleged lasers",
-      weakness:"his bike-crash luck"
-    },
-    Daniel: {
-      strength:"tree-like strength",
-      weakness:"his rapidly fading social battery"
-    },
-    David: {
-      strength:"infinite confidence",
-      weakness:"infinite confidence"
-    },
-    Neil: {
-      strength:"a jawline with knockout potential",
-      weakness:"leaving the house"
-    }
-  };
-
-  const animalTraits = {
-    "Llama":"sturdy kick and alarming spit",
-    "Giant Tortoise":"living-bunker defence",
-    "Donkey":"stubborn kick",
-    "Domestic Pig":"muddy charging power",
-    "Dairy Cow":"half-ton attitude",
-    "Emperor Penguin":"ice-cold resilience",
-    "Sheep":"woolly headbutt",
-    "Ostrich":"rapid kicks and runway legs",
-    "Horse":"thundering charge"
-  };
-
   const $ = id => document.getElementById(id);
   const canvas=$("game");
   const ctx=canvas.getContext("2d");
+  const victoryCanvas=$("victoryArt");
+  const victoryCtx=victoryCanvas.getContext("2d");
+
   const joy={x:0,y:0};
   const keys={left:false,right:false,up:false,down:false};
 
@@ -521,15 +600,81 @@
     floating.push({text,x,y,color,life:.8});
   }
 
-  function getMatchupRemark(playerWon) {
-    const friend=friendTraits[game.f.name];
-    const animalTrait=animalTraits[game.a.name];
+  function drawVictoryIllustration(playerWon) {
+    const c=victoryCtx;
+    const w=victoryCanvas.width;
+    const h=victoryCanvas.height;
+    const winnerName=playerWon?game.f.name:game.a.name;
+    const winnerIcon=playerWon?game.f.face:game.a.icon;
 
-    if(playerWon) {
-      return `${game.f.name}'s ${friend.strength} carried the day—the ${game.a.name}'s ${animalTrait} couldn't stop them!`;
+    c.clearRect(0,0,w,h);
+
+    const bg=c.createLinearGradient(0,0,0,h);
+    bg.addColorStop(0,"#263c7a");
+    bg.addColorStop(1,"#11182f");
+    c.fillStyle=bg;
+    c.fillRect(0,0,w,h);
+
+    // Radiating arcade victory rays.
+    c.save();
+    c.translate(w/2,h/2);
+    for(let i=0;i<16;i++) {
+      c.rotate(Math.PI/8);
+      c.fillStyle=i%2?"#ffe23d12":"#54caff12";
+      c.beginPath();
+      c.moveTo(0,0);
+      c.lineTo(-30,-250);
+      c.lineTo(30,-250);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+
+    // Confetti.
+    const colours=["#ffe23d","#ff4565","#25caff","#6fff9d","#fff"];
+    for(let i=0;i<45;i++) {
+      const x=(i*83+31)%w;
+      const y=(i*47+17)%145;
+      c.save();
+      c.translate(x,y);
+      c.rotate((i%5)*.35);
+      c.fillStyle=colours[i%colours.length];
+      c.fillRect(-4,-7,8,14);
+      c.restore();
     }
 
-    return `The ${game.a.name}'s ${animalTrait} won the day. ${game.f.name}'s ${friend.weakness} didn't help!`;
+    // Stage platform.
+    c.fillStyle="#283c51";
+    c.fillRect(0,h-48,w,48);
+    c.fillStyle="#88a842";
+    c.fillRect(0,h-48,w,8);
+    c.fillStyle="#d4b567";
+    c.fillRect(0,h-34,w,4);
+
+    // Winner's celebratory pose.
+    c.textAlign="center";
+    c.textBaseline="middle";
+    c.font="110px serif";
+    c.fillText(winnerIcon,w/2,h/2+13);
+
+    // Raised cartoon arms / victory marks for either kind of winner.
+    c.strokeStyle="#ffe23d";
+    c.lineWidth=10;
+    c.lineCap="round";
+    c.beginPath();
+    c.moveTo(w/2-77,h/2-9);
+    c.lineTo(w/2-125,h/2-60);
+    c.moveTo(w/2+77,h/2-9);
+    c.lineTo(w/2+125,h/2-60);
+    c.stroke();
+
+    c.fillStyle="#fff";
+    c.font="bold 24px system-ui";
+    c.fillText("★  VICTORY!  ★",w/2,32);
+
+    c.fillStyle="#ffe23d";
+    c.font="bold 26px system-ui";
+    c.fillText(winnerName.toUpperCase(),w/2,h-19);
   }
 
   function startFight() {
@@ -576,7 +721,6 @@
 
   $("startBtn").onclick=startFight;
   $("rematchBtn").onclick=startFight;
-  $("rematchBelow").onclick=startFight;
 
   function chooseAnotherFight() {
     game=null;
@@ -586,7 +730,6 @@
   }
 
   $("chooseBtn").onclick=chooseAnotherFight;
-  $("chooseBelow").onclick=chooseAnotherFight;
 
   function finish(playerWon) {
     if(!game || game.ended) return;
@@ -602,13 +745,11 @@
       : `${game.a.name.toUpperCase()} WINS!`;
 
     $("resultSubtitle").textContent=playerWon
-      ? "The animal has been outplayed!"
-      : "The beast takes this round!";
+      ? `${game.f.name} celebrates the win!`
+      : `${game.a.name} claims the arena!`;
 
-    $("scoreRows").textContent=getMatchupRemark(playerWon);
+    drawVictoryIllustration(playerWon);
     $("resultOverlay").style.display="flex";
-
-    // Draw one still frame; the animation loop stops after the result.
     draw();
   }
 
@@ -716,7 +857,6 @@
     e.mode="retreat";
     e.modeTime=.82;
     e.chargeHit=false;
-    // Face away from the player while retreating.
     e.face=e.x>=game.p.x?1:-1;
     announce("IT'S BACKING OFF!",.9);
   }
@@ -882,7 +1022,6 @@
       p.z=clamp(p.z+dz*.72*dt,.22,.94);
     }
 
-    // Time-based jump animation.
     if(p.jumpY<0) {
       p.vy+=1450*dt;
       p.jumpY+=p.vy*dt;
@@ -909,6 +1048,7 @@
     }
 
     if(!game || game.ended) return;
+
     updateEnemy(dt);
     if(!game || game.ended) return;
 
@@ -932,10 +1072,7 @@
     $("specialBtn").classList.toggle("ready",game.special>=100);
   }
 
-  /*
-    Keep the whole depth range on the foreground floor.
-    z runs from .22 (far lane) to .94 (near lane).
-  */
+  // Every lane is on the foreground floor, below the mountain/tree artwork.
   function worldY(z) {
     return 424+(z-.22)*105;
   }
@@ -979,7 +1116,7 @@
     ctx.lineTo(885,330);
     ctx.fill();
 
-    // Distant trees; the foreground floor is drawn over their lower trunks.
+    // Distant trees.
     for(let i=0;i<14;i++) {
       const x=i*78+15;
       const y=325+(i%3)*13;
@@ -989,11 +1126,11 @@
       ctx.fillRect(x-9,y-8,29,20);
     }
 
-    // Foreground ground begins below the scenery so fighters stay in front.
+    // Foreground floor covers the lower edge of background scenery.
     ctx.fillStyle=a.ground;
     ctx.fillRect(0,405,960,135);
 
-    // Lane marks are now entirely on the foreground ground.
+    // Perspective lane marks stay on the foreground floor.
     ctx.strokeStyle="#ffffff3b";
     ctx.lineWidth=2;
     ctx.setLineDash([8,10]);
@@ -1183,11 +1320,10 @@
     update(dt);
     draw();
 
-    // Do not schedule another frame after the result card appears.
     if(game && !game.ended) requestAnimationFrame(loop);
   }
 
-  // Virtual joystick: horizontal movement plus limited foreground/background movement.
+  // Virtual joystick.
   const stick=$("stick");
   const nub=$("stickNub");
   let stickPointer=null;
@@ -1196,6 +1332,7 @@
     const rect=stick.getBoundingClientRect();
     const cx=rect.left+rect.width/2;
     const cy=rect.top+rect.height/2;
+
     let x=(event.clientX-cx)/(rect.width*.34);
     let y=(event.clientY-cy)/(rect.height*.34);
     const magnitude=Math.hypot(x,y);
