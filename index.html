@@ -4,91 +4,143 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Animal Death Match — Demo</title>
 <style>
-  :root { color-scheme: dark; --blue:#24c7ff; --red:#ff4565; --yellow:#ffe13b; }
-  * { box-sizing:border-box }
-  body {
-    margin:0; min-height:100vh; background:#080b1d; color:#fff;
-    font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  :root {
+    color-scheme:dark;
+    --blue:#25caff;
+    --red:#ff405d;
+    --yellow:#ffe23d;
   }
-  button,select { font:inherit }
-  .wrap { max-width:1000px; margin:auto; padding:16px }
-  header { text-align:center; margin-bottom:12px }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:#070a18; color:#fff; font-family:system-ui,Segoe UI,sans-serif; }
+  body { padding:10px; }
+  button { font:inherit; }
+  .wrap { width:min(100%,1050px); margin:auto; }
+  header { text-align:center; margin:0 0 10px; }
   h1 {
-    margin:0; font-size:clamp(28px,6vw,48px); line-height:1;
-    color:#ffbf28; text-shadow:3px 3px #ef3150,5px 5px #111;
-    font-weight:1000; font-style:italic; letter-spacing:1px;
+    margin:0; font-size:clamp(25px,5vw,43px); font-weight:1000; font-style:italic;
+    letter-spacing:1px; line-height:1; color:#ffbd27;
+    text-shadow:3px 3px #ef3150,5px 5px #131326;
   }
-  .tagline { color:#a9dfff; font-size:13px; margin-top:7px; letter-spacing:2px }
+  .tagline { color:#a8dfff; font-size:11px; letter-spacing:2px; margin-top:5px; }
   .panel {
     border:2px solid var(--blue); border-radius:14px; padding:14px;
-    background:linear-gradient(145deg,#111936,#090d20);
-    box-shadow:0 0 14px #168aff55;
+    background:linear-gradient(145deg,#121b38,#090d20);
+    box-shadow:0 0 14px #168aff44;
   }
-  h2 { margin:4px 0 10px; font-size:18px; color:var(--yellow) }
-  .section { margin:12px 0 18px }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+  h2 { color:var(--yellow); font-size:17px; margin:4px 0 9px; }
+  .section { margin:8px 0 17px; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
   .card {
-    border:1px solid #426a9d; color:#fff; background:#101b36;
-    border-radius:10px; padding:9px 5px; cursor:pointer; min-height:70px;
-    transition:.12s; touch-action:manipulation;
+    min-height:66px; border:1px solid #426a9d; border-radius:10px;
+    background:#101b36; color:white; cursor:pointer; padding:7px 4px;
+    touch-action:manipulation;
   }
-  .card strong { display:block; font-size:13px; margin-top:4px }
-  .card .icon { font-size:24px; line-height:1 }
-  .card.selected { border:2px solid var(--yellow); box-shadow:0 0 12px #ffdf3f88; background:#27305a }
-  .card:hover { transform:translateY(-1px) }
-  .animal-grid { grid-template-columns:repeat(3,1fr) }
-  .difficulty { display:block; color:#a9c7e8; font-size:10px; margin-top:2px }
+  .card .icon { font-size:23px; line-height:1; }
+  .card strong { display:block; font-size:12px; margin-top:3px; }
+  .card .difficulty { display:block; font-size:9px; color:#a9c7e8; margin-top:2px; }
+  .card.selected { border:2px solid var(--yellow); background:#27305a; box-shadow:0 0 10px #ffdf3f77; }
   .start {
-    width:100%; padding:14px; border:0; border-radius:12px; cursor:pointer;
-    background:linear-gradient(#ffdf38,#ff8d19); color:#191020;
-    font-size:20px; font-weight:1000; text-transform:uppercase;
-    box-shadow:0 5px 0 #aa3e22;
+    width:100%; padding:13px; border:0; border-radius:12px; cursor:pointer;
+    background:linear-gradient(#ffe342,#ff8c18); color:#201020;
+    font-size:19px; font-weight:1000; text-transform:uppercase;
+    box-shadow:0 4px 0 #a94325; touch-action:manipulation;
   }
-  .start:active { transform:translateY(3px); box-shadow:0 2px 0 #aa3e22 }
-  .hint { color:#9ab0d0; font-size:12px; line-height:1.5; margin:10px 2px 0 }
-  #gameScreen { display:none }
-  .gamebox { border:2px solid var(--blue); border-radius:12px; overflow:hidden; background:#050916 }
-  canvas { width:100%; height:auto; display:block; aspect-ratio:16/9; image-rendering:pixelated; touch-action:none }
-  .hudline {
-    padding:8px 10px; display:flex; justify-content:space-between; gap:8px;
-    align-items:center; background:#0b1024; font-weight:800; font-size:12px;
+  .start:active { transform:translateY(2px); box-shadow:0 2px 0 #a94325; }
+  .hint { margin:9px 2px 0; color:#a5b7d2; font-size:12px; line-height:1.45; }
+  #gameScreen { display:none; }
+  .hud {
+    display:grid; grid-template-columns:1fr auto 1fr; gap:9px; align-items:center;
+    width:min(100%,calc((100dvh - 125px)*1.7778)); margin:0 auto 5px;
+    font-weight:900; font-size:12px;
   }
-  .meter { height:14px; background:#303849; border:1px solid #9ab0d0; border-radius:3px; overflow:hidden }
-  .health { height:100%; width:100%; background:linear-gradient(90deg,#26ee89,#a9ff4b); transition:width .15s }
-  .enemyhealth { background:linear-gradient(90deg,#ffca35,#ff3c58) }
-  .healthrow { display:grid; grid-template-columns:1fr auto; gap:5px; align-items:center; flex:1 }
-  .controls {
-    display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1.25fr; gap:8px;
-    margin-top:10px; user-select:none; -webkit-user-select:none;
+  .fighterHud { min-width:0; }
+  .fighterName { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; margin-bottom:3px; }
+  .meter { height:13px; border:1px solid #a9c3e3; border-radius:4px; overflow:hidden; background:#28334a; }
+  .health { height:100%; width:100%; background:linear-gradient(90deg,#23e789,#b5ff48); transition:width .12s; }
+  #enemyHealth { background:linear-gradient(90deg,#ffcd36,#ff3d5b); }
+  #timer { color:var(--yellow); font-size:17px; min-width:30px; text-align:center; }
+  .arena {
+    position:relative; overflow:hidden; border:2px solid var(--blue); border-radius:12px;
+    background:#060a17; width:min(100%,calc((100dvh - 125px)*1.7778));
+    margin:auto; aspect-ratio:16/9; box-shadow:0 0 14px #168aff55;
+    touch-action:none;
   }
-  .ctrl {
-    border:1px solid #4d7cb2; border-radius:12px; padding:13px 5px;
-    text-align:center; background:#111b36; color:white; font-weight:900;
+  canvas { display:block; width:100%; height:100%; image-rendering:pixelated; }
+  .controlsLayer { position:absolute; inset:0; pointer-events:none; }
+  .stick {
+    position:absolute; left:3.3%; bottom:5%; width:clamp(92px,19vw,150px);
+    aspect-ratio:1; border-radius:50%; border:3px solid #a9dfff99;
+    background:#06132baa; box-shadow:inset 0 0 20px #24caff33,0 0 12px #0008;
+    pointer-events:auto; touch-action:none; user-select:none;
+  }
+  .stick:before {
+    content:""; position:absolute; inset:15%; border:1px dashed #a9dfff55; border-radius:50%;
+  }
+  .stickNub {
+    position:absolute; left:50%; top:50%; width:43%; height:43%;
+    transform:translate(-50%,-50%); border-radius:50%; border:2px solid #c8f1ff;
+    background:radial-gradient(circle at 35% 30%,#70dfff,#1374a9 75%);
+    box-shadow:0 3px 9px #0009;
+  }
+  .stickLabel {
+    position:absolute; width:100%; top:50%; transform:translateY(-50%);
+    text-align:center; color:#e0f6ff99; font-size:10px; font-weight:900; pointer-events:none;
+  }
+  .buttons {
+    position:absolute; right:3%; bottom:5%; display:flex; align-items:flex-end; gap:clamp(7px,2vw,16px);
+    pointer-events:auto;
+  }
+  .fightBtn {
+    width:clamp(57px,11vw,83px); aspect-ratio:1; border-radius:50%;
+    border:2px solid #d4eaff; color:#fff; font-weight:1000; font-size:clamp(10px,2vw,14px);
+    text-shadow:1px 2px #111; box-shadow:0 4px 0 #0007,0 0 12px #0008;
     touch-action:none; user-select:none; -webkit-user-select:none;
   }
-  .ctrl.attack { background:#69243a; border-color:#ff5b71 }
-  .ctrl.special { background:#644b13; border-color:#ffe13b; color:#fff2a1 }
-  .ctrl.block { background:#123b51; border-color:#24c7ff }
-  .ctrl.pressed { filter:brightness(1.7); transform:scale(.97) }
-  .below { display:flex; gap:8px; margin-top:10px }
+  .fightBtn:active,.fightBtn.pressed { transform:scale(.94); filter:brightness(1.35); }
+  #jumpBtn { background:linear-gradient(#397dec,#154092); }
+  #attackBtn { background:linear-gradient(#ff675b,#a91640); }
+  #specialBtn { background:linear-gradient(#ffd94c,#c96511); border-color:#fff1a4; }
+  #specialBtn.ready { box-shadow:0 0 18px #ffe23d,0 4px 0 #0007; animation:glow .7s infinite alternate; }
+  @keyframes glow { to { filter:brightness(1.4); } }
+  .specialCharge {
+    position:absolute; right:3%; bottom:calc(5% + clamp(57px,11vw,83px) + 7px);
+    width:clamp(57px,11vw,83px); text-align:center; font-size:9px; font-weight:1000;
+    color:#fff6b1; text-shadow:1px 1px #111;
+  }
+  .chargeTrack { height:8px; border:1px solid white; background:#28273a; border-radius:4px; overflow:hidden; }
+  #chargeFill { height:100%; width:0%; background:linear-gradient(90deg,#ff8d1b,#fff34d); }
+  #toast {
+    position:absolute; left:50%; top:11%; transform:translateX(-50%);
+    color:#ffe23d; font-weight:1000; font-size:clamp(17px,4vw,31px);
+    text-align:center; text-shadow:2px 3px #111,0 0 8px #111;
+    pointer-events:none; white-space:nowrap;
+  }
+  #result {
+    display:none; position:absolute; inset:25% 8% auto; text-align:center;
+    padding:12px; border:2px solid var(--yellow); border-radius:12px;
+    background:#090d20eF; color:var(--yellow); font-size:clamp(20px,5vw,38px);
+    font-weight:1000; text-shadow:2px 2px #111;
+  }
+  .below { display:flex; gap:8px; width:min(100%,calc((100dvh - 125px)*1.7778)); margin:8px auto 0; }
   .smallbtn {
-    flex:1; border:1px solid #47628b; border-radius:9px; padding:9px;
-    color:#dce9ff; background:#10172c; cursor:pointer
+    flex:1; padding:8px; border:1px solid #47628b; border-radius:9px;
+    color:#dce9ff; background:#10172c; cursor:pointer; touch-action:manipulation;
   }
-  .result {
-    display:none; text-align:center; padding:9px; color:var(--yellow);
-    font-size:19px; font-weight:1000
+  .gameHint { width:min(100%,calc((100dvh - 125px)*1.7778)); margin:5px auto 0; }
+  @media (min-width:650px) {
+    .cards { grid-template-columns:repeat(5,1fr); }
   }
-  @media (min-width:700px) {
-    .cards { grid-template-columns:repeat(5,1fr) }
-    .animal-grid { grid-template-columns:repeat(5,1fr) }
-  }
-  @media (max-width:480px) {
-    .wrap { padding:10px }
-    .panel { padding:10px }
-    .controls { gap:5px }
-    .ctrl { padding:12px 2px; font-size:12px }
-    .hudline { font-size:10px }
+  @media (orientation:landscape) and (max-height:520px) {
+    body { padding:4px; }
+    header { display:none; }
+    .hud { width:min(100%,calc((100dvh - 58px)*1.7778)); margin-bottom:2px; font-size:10px; }
+    .arena { width:min(100%,calc((100dvh - 58px)*1.7778)); }
+    .below,.gameHint { width:min(100%,calc((100dvh - 58px)*1.7778)); }
+    .below { margin-top:4px; }
+    .gameHint { display:none; }
+    .stick { width:clamp(80px,16vh,112px); }
+    .fightBtn { width:clamp(51px,11vh,67px); }
+    .specialCharge { bottom:calc(5% + clamp(51px,11vh,67px) + 5px); width:clamp(51px,11vh,67px); }
   }
 </style>
 </head>
@@ -105,329 +157,449 @@
       <div id="friendCards" class="cards"></div>
     </div>
     <div class="section">
-      <h2>2. CHOOSE YOUR ANIMAL &amp; TERRAIN</h2>
-      <div id="animalCards" class="cards animal-grid"></div>
+      <h2>2. CHOOSE AN ANIMAL &amp; ITS TERRAIN</h2>
+      <div id="animalCards" class="cards"></div>
     </div>
     <button id="startBtn" class="start">Start the fight!</button>
-    <p class="hint">Everyone has the same core stats. Animals get tougher as their difficulty rises. Specials are equally strong—just differently ridiculous.</p>
+    <p class="hint">Move with the joystick. Dodge animal attacks by changing lanes or jumping. Land hits and dodge to charge your special!</p>
   </section>
 
   <section id="gameScreen">
-    <div class="gamebox">
-      <div class="hudline">
-        <div class="healthrow"><span id="playerLabel">PLAYER</span><div class="meter"><div id="playerHealth" class="health"></div></div></div>
-        <strong id="timer">60</strong>
-        <div class="healthrow"><div class="meter"><div id="enemyHealth" class="health enemyhealth"></div></div><span id="enemyLabel">ANIMAL</span></div>
+    <div class="hud">
+      <div class="fighterHud">
+        <div id="playerLabel" class="fighterName">PLAYER</div>
+        <div class="meter"><div id="playerHealth" class="health"></div></div>
       </div>
-      <canvas id="game" width="960" height="540" aria-label="Arcade fight"></canvas>
-      <div id="result" class="result"></div>
+      <div id="timer">60</div>
+      <div class="fighterHud">
+        <div id="enemyLabel" class="fighterName" style="text-align:right">ANIMAL</div>
+        <div class="meter"><div id="enemyHealth" class="health"></div></div>
+      </div>
     </div>
-    <div class="controls">
-      <button class="ctrl" data-hold="left">◀<br>LEFT</button>
-      <button class="ctrl" data-hold="right">▶<br>RIGHT</button>
-      <button class="ctrl" data-action="jump">⬆<br>JUMP</button>
-      <button class="ctrl attack" data-action="attack">👊<br>ATTACK</button>
-      <button class="ctrl special" data-action="special">✨<br>SPECIAL</button>
-    </div>
-    <div class="controls" style="grid-template-columns:1fr">
-      <button class="ctrl block" data-hold="block">🛡️ HOLD TO BLOCK</button>
+
+    <div class="arena">
+      <canvas id="game" width="960" height="540"></canvas>
+      <div id="toast"></div>
+      <div id="result"></div>
+      <div class="controlsLayer">
+        <div id="stick" class="stick" aria-label="Movement joystick">
+          <div class="stickLabel">MOVE</div>
+          <div id="stickNub" class="stickNub"></div>
+        </div>
+        <div class="specialCharge">SPECIAL
+          <div class="chargeTrack"><div id="chargeFill"></div></div>
+        </div>
+        <div class="buttons">
+          <button id="jumpBtn" class="fightBtn">JUMP</button>
+          <button id="attackBtn" class="fightBtn">ATTACK</button>
+          <button id="specialBtn" class="fightBtn">SPECIAL</button>
+        </div>
+      </div>
     </div>
     <div class="below">
       <button id="rematchBtn" class="smallbtn">Rematch</button>
       <button id="chooseBtn" class="smallbtn">Choose another fight</button>
     </div>
-    <p class="hint">Keyboard: ←/→ or A/D to move · ↑/W to jump · J to attack · K for special · hold Space to block.</p>
+    <p class="hint gameHint">Joystick: left/right to move, up/down to change lane. Keyboard: A/D or arrows · W/↑ jump · J attack · K special.</p>
   </section>
 </div>
 
 <script>
 (() => {
   const friends = [
-    {name:"Alan", face:"🧔🏻", special:"Sonic Roar", effect:"📣"},
-    {name:"Luke", face:"👨🏻", special:"Mystery Cough", effect:"☁️"},
-    {name:"Rick", face:"👨🏻", special:"Dumbbell Toss", effect:"🏋️"},
-    {name:"Jason", face:"👨🏼", special:"Guitar Solo", effect:"🎸"},
-    {name:"Callum", face:"👨🏻‍🦰", special:"Keg Toss", effect:"🛢️"},
-    {name:"Alastair", face:"🧔🏻", special:"Pool Cue Poke", effect:"🎱"},
-    {name:"Daniel", face:"👨🏼", special:"Giant Mode", effect:"💪"},
-    {name:"David", face:"🧢", special:"Noodle Arms", effect:"〰️"},
-    {name:"Neil", face:"👨🏻", special:"Blue Steel", effect:"✨"}
+    {name:"Alan", face:"🧔🏻", special:"Sonic Roar", fx:"📣"},
+    {name:"Luke", face:"👨🏻", special:"Mystery Cough", fx:"☁️"},
+    {name:"Rick", face:"👨🏻", special:"Dumbbell Toss", fx:"🏋️"},
+    {name:"Jason", face:"👨🏼", special:"Guitar Solo", fx:"🎸"},
+    {name:"Callum", face:"👨🏻‍🦰", special:"Keg Toss", fx:"🛢️"},
+    {name:"Alastair", face:"🧔🏻", special:"Pool Cue Poke", fx:"🎱"},
+    {name:"Daniel", face:"👨🏼", special:"Giant Mode", fx:"💪"},
+    {name:"David", face:"🧢", special:"Noodle Arms", fx:"〰️"},
+    {name:"Neil", face:"👨🏻", special:"Blue Steel", fx:"✨"}
   ];
   const animals = [
-    {name:"Llama", icon:"🦙", stage:"High Andes", sky:"#f08167", ground:"#6c8b4b", diff:1, hp:75, speed:1.5, power:7, special:"SPIT"},
-    {name:"Giant Tortoise", icon:"🐢", stage:"Galápagos Coast", sky:"#43b4df", ground:"#b38c5f", diff:3, hp:145, speed:.65, power:12, special:"SHELL BASH"},
-    {name:"Donkey", icon:"🫏", stage:"Sunny Farm", sky:"#69c5ff", ground:"#76a54a", diff:2, hp:100, speed:1.35, power:9, special:"STUBBORN KICK"},
-    {name:"Domestic Pig", icon:"🐷", stage:"The Muddy Farm", sky:"#83c9ff", ground:"#9a7149", diff:2, hp:105, speed:1.25, power:10, special:"PIG CHARGE"},
-    {name:"Dairy Cow", icon:"🐄", stage:"Pasture", sky:"#83c9ff", ground:"#70a746", diff:3, hp:135, speed:1.05, power:12, special:"COW RUSH"},
-    {name:"Emperor Penguin", icon:"🐧", stage:"Antarctic Ice", sky:"#8ddcf2", ground:"#d7f2f7", diff:2, hp:105, speed:1.15, power:9, special:"BELLY SLIDE"},
-    {name:"Sheep", icon:"🐑", stage:"Green Hills", sky:"#7ac8ff", ground:"#78a64d", diff:1, hp:80, speed:1.45, power:8, special:"WOOLLY HEADBUTT"},
-    {name:"Ostrich", icon:"🦤", stage:"Savannah", sky:"#f5b768", ground:"#c19755", diff:3, hp:115, speed:1.8, power:11, special:"RAPID KICK"},
-    {name:"Horse", icon:"🐎", stage:"Ranch", sky:"#73bfff", ground:"#78a34a", diff:4, hp:150, speed:1.9, power:14, special:"THUNDERING CHARGE"}
+    {name:"Llama",icon:"🦙",stage:"High Andes",sky:"#e98770",ground:"#79904a",diff:1,hp:80,speed:1.0,power:7,attack:"SPIT"},
+    {name:"Giant Tortoise",icon:"🐢",stage:"Galápagos Coast",sky:"#54b9d5",ground:"#bd9668",diff:3,hp:145,speed:.62,power:13,attack:"SHELL BASH"},
+    {name:"Donkey",icon:"🫏",stage:"Sunny Farm",sky:"#70c9ff",ground:"#7aa64d",diff:2,hp:100,speed:1.0,power:9,attack:"STUBBORN KICK"},
+    {name:"Domestic Pig",icon:"🐷",stage:"Muddy Farm",sky:"#86cbff",ground:"#9b704a",diff:2,hp:108,speed:1.1,power:10,attack:"PIG CHARGE"},
+    {name:"Dairy Cow",icon:"🐄",stage:"Pasture",sky:"#82c9ff",ground:"#70a746",diff:3,hp:135,speed:.95,power:12,attack:"COW RUSH"},
+    {name:"Emperor Penguin",icon:"🐧",stage:"Antarctic Ice",sky:"#9adff0",ground:"#d9f2f6",diff:2,hp:105,speed:1.05,power:9,attack:"BELLY SLIDE"},
+    {name:"Sheep",icon:"🐑",stage:"Green Hills",sky:"#7ac8ff",ground:"#78a64d",diff:1,hp:82,speed:1.12,power:8,attack:"WOOLLY HEADBUTT"},
+    {name:"Ostrich",icon:"🦤",stage:"Savannah",sky:"#f2bd70",ground:"#bd9655",diff:3,hp:122,speed:1.42,power:11,attack:"RAPID KICK"},
+    {name:"Horse",icon:"🐎",stage:"Ranch",sky:"#73bfff",ground:"#78a34a",diff:4,hp:150,speed:1.5,power:14,attack:"THUNDERING CHARGE"}
   ];
 
-  let friendIndex = 0, animalIndex = 0;
   const $ = id => document.getElementById(id);
-  const friendCards = $("friendCards"), animalCards = $("animalCards");
+  let friendIndex=0, animalIndex=0, game=null, lastTime=0;
+  const joy={x:0,y:0};
+  let keys={left:false,right:false,up:false,down:false};
+  let floating=[], shake=0;
+  const canvas=$("game"), ctx=canvas.getContext("2d");
 
   function renderCards() {
-    friendCards.innerHTML = friends.map((f,i) =>
-      `<button class="card ${i===friendIndex?'selected':''}" data-friend="${i}"><span class="icon">${f.face}</span><strong>${f.name}</strong></button>`
+    $("friendCards").innerHTML=friends.map((f,i)=>
+      `<button class="card ${i===friendIndex?"selected":""}" data-f="${i}"><span class="icon">${f.face}</span><strong>${f.name}</strong></button>`
     ).join("");
-    animalCards.innerHTML = animals.map((a,i) =>
-      `<button class="card ${i===animalIndex?'selected':''}" data-animal="${i}"><span class="icon">${a.icon}</span><strong>${a.name}</strong><span class="difficulty">${"★".repeat(a.diff)}${"☆".repeat(4-a.diff)} · ${a.stage}</span></button>`
+    $("animalCards").innerHTML=animals.map((a,i)=>
+      `<button class="card ${i===animalIndex?"selected":""}" data-a="${i}">
+        <span class="icon">${a.icon}</span><strong>${a.name}</strong>
+        <span class="difficulty">${"★".repeat(a.diff)}${"☆".repeat(4-a.diff)} · ${a.stage}</span>
+      </button>`
     ).join("");
-    friendCards.querySelectorAll("[data-friend]").forEach(b => b.onclick = () => { friendIndex=+b.dataset.friend; renderCards(); });
-    animalCards.querySelectorAll("[data-animal]").forEach(b => b.onclick = () => { animalIndex=+b.dataset.animal; renderCards(); });
+    document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{friendIndex=+b.dataset.f;renderCards();});
+    document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{animalIndex=+b.dataset.a;renderCards();});
   }
   renderCards();
 
-  const canvas=$("game"), ctx=canvas.getContext("2d");
-  let game=null, last=0, held={left:false,right:false,block:false};
-  let floating=[], screenShake=0;
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function announce(text,seconds=1.1) {
+    if(!game) return;
+    game.toast=text; game.toastTime=seconds;
+    $("toast").textContent=text;
+  }
+  function pop(text,x,y,color="#fff") {
+    floating.push({text,x,y,color,life:.8});
+  }
 
   function startFight() {
     const f=friends[friendIndex], a=animals[animalIndex];
     game={
-      f,a, player:{x:245,y:420,vy:0,hp:100,max:100,face:1,attack:0,stun:0,cd:0,hit:false},
-      enemy:{x:715,y:420,vy:0,hp:a.hp,max:a.hp,face:-1,attack:0,stun:0,cd:1,hit:false},
-      time:60, ended:false, message:"FIGHT!", messageTime:1.2, specialCd:0
+      f,a,time:60,ended:false,toast:"FIGHT!",toastTime:1.2,
+      special:0,
+      p:{x:260,z:.56,hp:100,max:100,vy:0,face:1,attack:null,attackCd:0,stun:0},
+      e:{x:700,z:.56,hp:a.hp,max:a.hp,face:-1,stun:0,telegraph:0,attackCd:1.1,attackType:""}
     };
-    floating=[]; screenShake=0; held={left:false,right:false,block:false};
-    $("selectScreen").style.display="none"; $("gameScreen").style.display="block";
+    floating=[]; shake=0; joy.x=0; joy.y=0; keys={left:false,right:false,up:false,down:false};
+    $("selectScreen").style.display="none";
+    $("gameScreen").style.display="block";
     $("result").style.display="none";
     $("playerLabel").textContent=f.name.toUpperCase();
     $("enemyLabel").textContent=a.name.toUpperCase();
+    $("toast").textContent="FIGHT!";
+    $("chargeFill").style.width="0%";
+    $("specialBtn").classList.remove("ready");
+    lastTime=0;
     requestAnimationFrame(loop);
   }
   $("startBtn").onclick=startFight;
   $("rematchBtn").onclick=startFight;
-  $("chooseBtn").onclick=() => { game=null; $("gameScreen").style.display="none"; $("selectScreen").style.display="block"; };
+  $("chooseBtn").onclick=()=>{
+    game=null;
+    $("gameScreen").style.display="none";
+    $("selectScreen").style.display="block";
+    resetStick();
+  };
 
-  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  function say(text) { game.message=text; game.messageTime=1.25; }
-  function pop(text,x,y,color="#fff") { floating.push({text,x,y,life:.85,color}); }
-
-  function attackPlayer(special=false) {
-    if(!game || game.ended) return;
-    const p=game.player, e=game.enemy;
-    if(special) {
-      if(game.specialCd>0) { say("SPECIAL RECHARGING!"); return; }
-      game.specialCd=5.5; p.attack=.55; p.hit=true;
-      const reach=300;
-      if(Math.abs(e.x-p.x)<reach) {
-        e.hp=Math.max(0,e.hp-19); e.stun=.65; screenShake=8;
-        pop(game.f.effect,e.x,300,"#ffe13b"); pop("SPECIAL!",(p.x+e.x)/2,250,"#ffe13b");
-      } else pop("TOO FAR!",p.x+80,315,"#ffe13b");
-      say(game.f.special.toUpperCase()+"!");
-      checkEnd();
-    } else {
-      if(p.attack>.1) return;
-      p.attack=.28; p.hit=true;
-      if(Math.abs(e.x-p.x)<115) {
-        e.hp=Math.max(0,e.hp-8); e.stun=Math.max(e.stun,.18); screenShake=3;
-        pop("BONK!",e.x,310,"#fff");
-      } else pop("WHIFF!",p.x+40,320,"#cde7ff");
-      checkEnd();
-    }
-  }
-  function jump() {
-    if(game && !game.ended && game.player.y>=419) game.player.vy=-10.5;
-  }
-  function enemyAttack() {
-    const e=game.enemy, p=game.player;
-    e.attack=.55; e.hit=true;
-    if(Math.abs(p.x-e.x)<125) {
-      if(held.block) {
-        p.hp=Math.max(0,p.hp-game.a.power*.25); pop("BLOCK!",p.x,310,"#59ddff");
-      } else {
-        p.hp=Math.max(0,p.hp-game.a.power); p.stun=.12; screenShake=5;
-        pop(game.a.special+"!",p.x,305,"#ff866d");
-      }
-      checkEnd();
-    }
-  }
-  function checkEnd() {
-    if(game.player.hp<=0) finish(false);
-    else if(game.enemy.hp<=0) finish(true);
-  }
-  function finish(win) {
+  function finish(playerWon) {
     if(game.ended) return;
     game.ended=true;
-    const text=win ? `${game.f.name.toUpperCase()} WINS!` : `${game.a.name.toUpperCase()} WINS!`;
-    $("result").textContent=text+" — "+(win?"ANIMAL OUTPLAYED!":"THE BEAST TAKES IT!");
+    const title=playerWon ? `${game.f.name.toUpperCase()} WINS!` : `${game.a.name.toUpperCase()} WINS!`;
+    $("result").innerHTML=title+`<div style="font-size:.43em;color:white;margin-top:5px">${playerWon?"ANIMAL OUTPLAYED!":"THE BEAST TAKES IT!"}</div>`;
     $("result").style.display="block";
-    say(win?"VICTORY!":"DEFEAT!");
+    announce(playerWon?"VICTORY!":"DEFEAT!",2);
+  }
+
+  function hitEnemy(damage,stun) {
+    const e=game.e;
+    e.hp=Math.max(0,e.hp-damage);
+    e.stun=Math.max(e.stun,stun);
+    game.special=clamp(game.special+26,0,100);
+    shake=5;
+    pop("BONK!",e.x,worldY(e.z)-85,"#fff");
+    if(e.hp<=0) finish(true);
+  }
+  function hitPlayer(damage) {
+    const p=game.p;
+    p.hp=Math.max(0,p.hp-damage);
+    p.stun=.22;
+    shake=7;
+    pop("OUCH!",p.x,worldY(p.z)-84,"#ffb3a4");
+    if(p.hp<=0) finish(false);
+  }
+
+  function startAttack(special=false) {
+    if(!game||game.ended) return;
+    const p=game.p;
+    if(p.attack||p.attackCd>0) return;
+    if(special && game.special<100) {
+      announce("SPECIAL NOT READY!");
+      return;
+    }
+    if(special) {
+      game.special=0;
+      $("chargeFill").style.width="0%";
+      $("specialBtn").classList.remove("ready");
+    }
+    p.attack={t:0,hit:false,special};
+    p.attackCd=special?.9:.42;
+    if(special) announce(game.f.special.toUpperCase()+"!");
+  }
+
+  function jump() {
+    if(!game||game.ended) return;
+    const p=game.p;
+    if(p.vy===0) p.vy=-11;
+  }
+
+  function resolvePlayerAttack() {
+    const p=game.p,e=game.e, special=p.attack.special;
+    const reach=special?270:130;
+    const depthOK=Math.abs(p.z-e.z)<.22;
+    if(Math.abs(p.x-e.x)<=reach && depthOK) {
+      hitEnemy(special?25:10,special?.9:.3);
+      if(special) pop(game.f.fx,e.x,worldY(e.z)-110,"#ffe23d");
+    } else {
+      pop("WHIFF!",p.x+p.face*45,worldY(p.z)-75,"#cde7ff");
+      if(special) game.special=0;
+    }
+  }
+
+  function startEnemyAttack() {
+    const e=game.e;
+    e.telegraph=.72-Math.min(.2,game.a.diff*.035);
+    e.attackType=game.a.attack;
+    announce(e.attackType+"!",.72);
+  }
+  function resolveEnemyAttack() {
+    const p=game.p,e=game.e;
+    const range=game.a.name==="Giant Tortoise"?118:150;
+    const aligned=Math.abs(p.z-e.z)<.19;
+    const close=Math.abs(p.x-e.x)<range;
+    const avoided=p.vy!==0;
+    if(close&&aligned&&!avoided) {
+      hitPlayer(game.a.power);
+    } else {
+      game.special=clamp(game.special+18,0,100);
+      pop("DODGED!",p.x,worldY(p.z)-95,"#6ef0ff");
+      announce("NICE DODGE!");
+    }
   }
 
   function update(dt) {
-    if(!game) return;
-    const p=game.player, e=game.enemy;
-    if(!game.ended) {
-      game.time-=dt;
-      if(game.time<=0) {
-        game.time=0;
-        finish(p.hp>=e.hp*(100/e.max));
-      }
-      if(p.stun>0) p.stun-=dt;
-      if(e.stun>0) e.stun-=dt;
-      if(p.attack>0) p.attack-=dt;
-      if(e.attack>0) e.attack-=dt;
-      if(game.specialCd>0) game.specialCd-=dt;
+    if(!game||game.ended) return;
+    const p=game.p,e=game.e,a=game.a;
+    game.time-=dt;
+    if(game.time<=0) {
+      game.time=0;
+      finish(p.hp/p.max>=e.hp/e.max);
+    }
 
-      if(p.stun<=0) {
-        if(held.left) p.x-=235*dt;
-        if(held.right) p.x+=235*dt;
-      }
-      p.x=clamp(p.x,65,895);
-      p.face=e.x>p.x?1:-1;
-      e.face=p.x>e.x?1:-1;
-      p.y+=p.vy; p.vy+=.55;
-      if(p.y>420) {p.y=420;p.vy=0;}
+    if(p.attackCd>0) p.attackCd-=dt;
+    if(p.stun>0) p.stun-=dt;
+    if(e.stun>0) e.stun-=dt;
 
-      const distance=Math.abs(p.x-e.x);
-      if(e.stun<=0) {
-        if(distance>94) e.x+=e.face*game.a.speed*75*dt;
-        else if(e.cd<=0) { enemyAttack(); e.cd=Math.max(.8,1.65-game.a.diff*.12); }
+    const dx=(joy.x||0)+(keys.right?1:0)-(keys.left?1:0);
+    const dz=(joy.y||0)+(keys.down?1:0)-(keys.up?1:0);
+    if(p.stun<=0) {
+      p.x=clamp(p.x+dx*250*dt,75,885);
+      p.z=clamp(p.z+dz*.62*dt,.20,.82);
+    }
+    p.vy=Math.min(12,p.vy+.55);
+    if(p.vy!==0||p.y!==undefined) {
+      p.jumpY=(p.jumpY||0)+p.vy;
+      if(p.jumpY>=0){p.jumpY=0;p.vy=0;}
+    }
+    p.face=e.x>=p.x?1:-1;
+    e.face=p.x>=e.x?1:-1;
+
+    if(p.attack) {
+      p.attack.t+=dt;
+      if(!p.attack.hit&&p.attack.t>=.16) {
+        p.attack.hit=true;
+        resolvePlayerAttack();
       }
-      e.x=clamp(e.x,65,895);
-      if(e.cd>0) e.cd-=dt;
-      if(game.messageTime>0) game.messageTime-=dt;
+      if(p.attack&&p.attack.t>=.38) p.attack=null;
+    }
+
+    if(e.stun<=0) {
+      const dist=Math.abs(p.x-e.x);
+      const depthDist=Math.abs(p.z-e.z);
+      if(e.telegraph>0) {
+        e.telegraph-=dt;
+        if(e.telegraph<=0) resolveEnemyAttack();
+      } else {
+        if(dist>115) e.x+=e.face*a.speed*75*dt;
+        if(depthDist>.11) e.z+=Math.sign(p.z-e.z)*.27*dt;
+        e.attackCd-=dt;
+        if(e.attackCd<=0 && dist<215 && depthDist<.28) {
+          startEnemyAttack();
+          e.attackCd=Math.max(.75,1.55-a.diff*.13);
+        }
+      }
+    } else {
+      e.telegraph=0;
+    }
+
+    if(game.toastTime>0) {
+      game.toastTime-=dt;
+      if(game.toastTime<=0) $("toast").textContent="";
     }
     floating.forEach(f=>{f.y-=35*dt;f.life-=dt;});
     floating=floating.filter(f=>f.life>0);
-    screenShake=Math.max(0,screenShake-30*dt);
+    shake=Math.max(0,shake-28*dt);
+
     $("playerHealth").style.width=(p.hp/p.max*100)+"%";
     $("enemyHealth").style.width=(e.hp/e.max*100)+"%";
     $("timer").textContent=Math.ceil(game.time);
+    $("chargeFill").style.width=game.special+"%";
+    $("specialBtn").classList.toggle("ready",game.special>=100);
   }
+
+  function worldY(z) { return 390+(z-.5)*120; }
 
   function drawBackground() {
     const a=game.a;
-    let grad=ctx.createLinearGradient(0,0,0,440);
-    grad.addColorStop(0,a.sky); grad.addColorStop(1,"#e1d6a1");
+    const grad=ctx.createLinearGradient(0,0,0,540);
+    grad.addColorStop(0,a.sky); grad.addColorStop(.72,"#f3d89a"); grad.addColorStop(1,a.ground);
     ctx.fillStyle=grad; ctx.fillRect(0,0,960,540);
+    ctx.fillStyle="#ffe996"; ctx.beginPath(); ctx.arc(765,115,54,0,Math.PI*2); ctx.fill();
 
-    // Retro sunset / mountain layers
-    ctx.fillStyle="#ffe58a"; ctx.beginPath(); ctx.arc(760,135,60,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="#425b8a"; ctx.beginPath(); ctx.moveTo(0,340); ctx.lineTo(170,145); ctx.lineTo(325,340); ctx.lineTo(500,180); ctx.lineTo(700,350); ctx.lineTo(845,195); ctx.lineTo(960,330); ctx.lineTo(960,430); ctx.lineTo(0,430); ctx.fill();
-    ctx.fillStyle="#7292a0"; ctx.beginPath(); ctx.moveTo(90,340); ctx.lineTo(170,145); ctx.lineTo(250,340); ctx.lineTo(500,180); ctx.lineTo(610,350); ctx.lineTo(845,195); ctx.lineTo(900,340); ctx.fill();
-    // Distant blocky trees / rocks
-    for(let i=0;i<15;i++){
-      const x=i*75+((i%2)*18), y=330+(i%3)*13;
-      ctx.fillStyle=i%2?"#23523f":"#356846";
-      ctx.fillRect(x,y,12,88); ctx.fillRect(x-16,y+10,44,18); ctx.fillRect(x-10,y-7,34,20);
+    // Pixel-style mountains and distant terrain
+    ctx.fillStyle="#4d6280";
+    ctx.beginPath();ctx.moveTo(0,340);ctx.lineTo(145,140);ctx.lineTo(290,340);ctx.lineTo(470,175);ctx.lineTo(650,340);ctx.lineTo(815,155);ctx.lineTo(960,335);ctx.lineTo(960,435);ctx.lineTo(0,435);ctx.fill();
+    ctx.fillStyle="#8297a0";
+    ctx.beginPath();ctx.moveTo(85,330);ctx.lineTo(145,140);ctx.lineTo(215,330);ctx.lineTo(470,175);ctx.lineTo(545,330);ctx.lineTo(815,155);ctx.lineTo(885,330);ctx.fill();
+
+    // Terrain silhouettes
+    for(let i=0;i<14;i++){
+      let x=i*78+15, y=325+(i%3)*13;
+      ctx.fillStyle=i%2?"#27553e":"#356947";
+      ctx.fillRect(x,y,11,94);ctx.fillRect(x-15,y+10,41,18);ctx.fillRect(x-9,y-8,29,20);
     }
-    ctx.fillStyle=a.ground; ctx.fillRect(0,405,960,135);
-    ctx.fillStyle="#313942"; ctx.fillRect(0,423,960,6);
-    for(let i=0;i<90;i++){
-      ctx.fillStyle=i%2?"#e8cb7a":"#3e6040";
-      ctx.fillRect((i*97)%960,430+((i*41)%100),3+(i%4),2);
+    ctx.fillStyle=a.ground;ctx.fillRect(0,405,960,135);
+    ctx.fillStyle="#303849";ctx.fillRect(0,425,960,5);
+    for(let i=0;i<100;i++){
+      ctx.fillStyle=i%2?"#e7cd79":"#466542";
+      ctx.fillRect((i*97)%960,432+((i*41)%92),3+(i%4),2);
     }
-    ctx.fillStyle="#20283a"; ctx.fillRect(0,520,960,20);
-    ctx.fillStyle="#fff"; ctx.font="bold 14px monospace"; ctx.textAlign="center";
-    ctx.fillText(game.a.stage.toUpperCase(),480,510);
+    // Lane guides
+    ctx.strokeStyle="#ffffff26";ctx.setLineDash([8,10]);ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(0,worldY(.25)+8);ctx.lineTo(960,worldY(.25)+8);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,worldY(.76)+8);ctx.lineTo(960,worldY(.76)+8);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#20283a";ctx.fillRect(0,520,960,20);
+    ctx.fillStyle="#fff";ctx.font="bold 14px monospace";ctx.textAlign="center";
+    ctx.fillText(a.stage.toUpperCase(),480,510);
   }
 
   function drawHuman(p) {
-    ctx.save(); ctx.translate(p.x,p.y); ctx.scale(p.face,1);
-    const bob=Math.sin(performance.now()/95)*2;
-    // shadow
-    ctx.fillStyle="#1118"; ctx.beginPath(); ctx.ellipse(0,5,42,8,0,0,Math.PI*2); ctx.fill();
-    // legs
-    ctx.strokeStyle="#18233b"; ctx.lineWidth=13; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(-8,-32); ctx.lineTo(-16,-4); ctx.lineTo(-27,0); ctx.moveTo(8,-32); ctx.lineTo(17,-5); ctx.lineTo(28,0); ctx.stroke();
-    // body
-    ctx.fillStyle="#f2f0e7"; ctx.beginPath(); ctx.roundRect(-24,-77+bob,48,50,9); ctx.fill();
-    ctx.fillStyle="#2464bc"; ctx.fillRect(-3,-74+bob,7,42);
-    // arms
-    ctx.strokeStyle="#e7b18a"; ctx.lineWidth=11; ctx.beginPath();
-    ctx.moveTo(-20,-68+bob); ctx.lineTo(-34,-49); ctx.lineTo(-29,-39);
-    ctx.moveTo(20,-68+bob); ctx.lineTo(34,-53); ctx.lineTo(29,-43); ctx.stroke();
-    // gloves
-    ctx.fillStyle="#db3548"; ctx.beginPath(); ctx.arc(-29,-39,8,0,7); ctx.arc(29,-43,8,0,7); ctx.fill();
-    // head and selected friend's face
-    ctx.fillStyle="#e8b891"; ctx.beginPath(); ctx.arc(0,-91+bob,17,0,7); ctx.fill();
-    ctx.font="24px serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(game.f.face,0,-94+bob);
-    // special/attack accent
-    if(p.attack>.12) {
-      ctx.fillStyle="#fff27a"; ctx.font="bold 30px monospace"; ctx.fillText("✦",48,-70);
+    const base=worldY(p.z), scale=.82+p.z*.3, jumpY=p.jumpY||0;
+    ctx.save();ctx.translate(p.x,base+jumpY);ctx.scale(p.face*scale,scale);
+    const bob=Math.sin(performance.now()/115)*2;
+    ctx.fillStyle="#10101855";ctx.beginPath();ctx.ellipse(0,7,39,8,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#17243a";ctx.lineWidth=12;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-8,-31);ctx.lineTo(-16,-5);ctx.lineTo(-27,0);ctx.moveTo(8,-31);ctx.lineTo(17,-5);ctx.lineTo(28,0);ctx.stroke();
+    ctx.fillStyle="#f0eee5";ctx.beginPath();ctx.roundRect(-23,-77+bob,46,51,8);ctx.fill();
+    ctx.fillStyle="#2366bd";ctx.fillRect(-3,-75+bob,7,45);
+    ctx.strokeStyle="#e7b18a";ctx.lineWidth=10;ctx.beginPath();
+    ctx.moveTo(-20,-67+bob);ctx.lineTo(-33,-51);ctx.lineTo(-29,-41);
+    ctx.moveTo(20,-67+bob);ctx.lineTo(34,-52);ctx.lineTo(30,-42);ctx.stroke();
+    ctx.fillStyle="#d83348";ctx.beginPath();ctx.arc(-29,-41,8,0,7);ctx.arc(30,-42,8,0,7);ctx.fill();
+    ctx.fillStyle="#e7b58e";ctx.beginPath();ctx.arc(0,-91+bob,17,0,7);ctx.fill();
+    ctx.font="23px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(game.f.face,0,-94+bob);
+    if(p.attack) {
+      ctx.font="bold 30px monospace";ctx.fillStyle=p.attack.special?"#ffe23d":"#fff";
+      ctx.fillText(p.attack.special?game.f.fx:"✦",48,-72);
     }
     ctx.restore();
   }
+
   function drawAnimal(e) {
-    ctx.save(); ctx.translate(e.x,e.y); ctx.scale(e.face,1);
-    ctx.fillStyle="#1118"; ctx.beginPath(); ctx.ellipse(0,5,52,9,0,0,Math.PI*2); ctx.fill();
-    const size=game.a.diff>=3?82:72;
-    ctx.font=`${size}px serif`; ctx.textAlign="center"; ctx.textBaseline="bottom";
-    const wobble=e.attack>0?Math.sin(performance.now()/35)*5:0;
-    ctx.fillText(game.a.icon,wobble,-3);
-    if(e.stun>0) {
-      ctx.font="22px serif"; ctx.fillText("⭐",0,-93);
+    const base=worldY(e.z), scale=.84+e.z*.3;
+    ctx.save();ctx.translate(e.x,base);ctx.scale(e.face*scale,scale);
+    ctx.fillStyle="#10101855";ctx.beginPath();ctx.ellipse(0,7,53,9,0,0,Math.PI*2);ctx.fill();
+    const size=game.a.diff>=3?88:78;
+    ctx.font=`${size}px serif`;ctx.textAlign="center";ctx.textBaseline="bottom";
+    const wobble=e.telegraph>0?Math.sin(performance.now()/35)*5:0;
+    ctx.fillText(game.a.icon,wobble,-1);
+    if(e.telegraph>0) {
+      ctx.font="bold 19px monospace";ctx.fillStyle="#ff384f";
+      ctx.fillText("!",0,-91);
     }
+    if(e.stun>0) {ctx.font="20px serif";ctx.fillText("⭐",0,-103);}
     ctx.restore();
   }
 
   function draw() {
     if(!game) return;
     ctx.save();
-    if(screenShake) ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);
+    if(shake>0) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
     drawBackground();
-    // pixel arcade frame
-    ctx.strokeStyle="#142b50"; ctx.lineWidth=5; ctx.strokeRect(4,4,952,532);
-    drawHuman(game.player); drawAnimal(game.enemy);
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    if(game.messageTime>0) {
-      ctx.font="1000 35px system-ui"; ctx.lineWidth=5; ctx.strokeStyle="#13152b";
-      ctx.strokeText(game.message,480,100); ctx.fillStyle="#ffe13b"; ctx.fillText(game.message,480,100);
+    // Draw the far-lane fighter first for a simple depth cue.
+    const actors=[{kind:"p",z:game.p.z},{kind:"e",z:game.e.z}].sort((a,b)=>a.z-b.z);
+    for(const actor of actors) {
+      if(actor.kind==="p") drawHuman(game.p); else drawAnimal(game.e);
     }
+    ctx.strokeStyle="#10294c";ctx.lineWidth=5;ctx.strokeRect(4,4,952,532);
     floating.forEach(f=>{
-      ctx.globalAlpha=clamp(f.life/.3,0,1);
-      ctx.fillStyle=f.color; ctx.font="bold 22px monospace"; ctx.fillText(f.text,f.x,f.y);
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=clamp(f.life/.25,0,1);
+      ctx.fillStyle=f.color;ctx.font="bold 21px monospace";ctx.textAlign="center";
+      ctx.fillText(f.text,f.x,f.y);ctx.globalAlpha=1;
     });
-    ctx.font="bold 14px monospace"; ctx.fillStyle="#fff";
-    ctx.fillText("SPECIAL "+(game.specialCd>0?Math.ceil(game.specialCd)+"s":"READY"),480,35);
     ctx.restore();
   }
 
   function loop(now) {
     if(!game) return;
-    const dt=Math.min(.035,(now-last)/1000||0); last=now;
-    update(dt); draw();
-    if(!game.ended) requestAnimationFrame(loop);
-    else { draw(); }
+    const dt=Math.min(.035,(now-lastTime)/1000||0);
+    lastTime=now;
+    update(dt);draw();
+    requestAnimationFrame(loop);
   }
 
-  function action(name) {
-    if(name==="attack") attackPlayer(false);
-    if(name==="special") attackPlayer(true);
-    if(name==="jump") jump();
+  // Virtual joystick: horizontal movement plus limited near/far lane movement.
+  const stick=$("stick"), nub=$("stickNub");
+  let stickPointer=null;
+  function moveStick(e) {
+    const r=stick.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    let x=(e.clientX-cx)/(r.width*.34), y=(e.clientY-cy)/(r.height*.34);
+    const mag=Math.hypot(x,y);
+    if(mag>1){x/=mag;y/=mag;}
+    if(Math.abs(x)<.16)x=0;
+    if(Math.abs(y)<.19)y=0;
+    joy.x=x;joy.y=y;
+    nub.style.left=(50+x*33)+"%";
+    nub.style.top=(50+y*33)+"%";
   }
-  document.querySelectorAll("[data-action]").forEach(btn => {
-    btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.classList.add("pressed");action(btn.dataset.action);});
-    ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,()=>btn.classList.remove("pressed")));
+  function resetStick() {
+    stickPointer=null;joy.x=0;joy.y=0;
+    nub.style.left="50%";nub.style.top="50%";
+  }
+  stick.addEventListener("pointerdown",e=>{
+    e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);
   });
-  document.querySelectorAll("[data-hold]").forEach(btn => {
-    const key=btn.dataset.hold;
-    btn.addEventListener("pointerdown",e=>{e.preventDefault();held[key]=true;btn.classList.add("pressed");});
-    const release=()=>{held[key]=false;btn.classList.remove("pressed");};
-    ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,release));
-  });
+  stick.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer)moveStick(e);});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>stick.addEventListener(ev,resetStick));
+
+  function bindButton(id,callback) {
+    const b=$(id);
+    b.addEventListener("pointerdown",e=>{
+      e.preventDefault();b.classList.add("pressed");callback();
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove("pressed")));
+  }
+  bindButton("jumpBtn",jump);
+  bindButton("attackBtn",()=>startAttack(false));
+  bindButton("specialBtn",()=>startAttack(true));
+
   window.addEventListener("keydown",e=>{
     const k=e.key.toLowerCase();
-    if(["arrowleft","arrowright","arrowup"," "].includes(k)) e.preventDefault();
-    if(k==="arrowleft"||k==="a") held.left=true;
-    if(k==="arrowright"||k==="d") held.right=true;
-    if(k===" "||k==="shift") held.block=true;
-    if((k==="arrowup"||k==="w")&&!e.repeat) jump();
-    if(k==="j"&&!e.repeat) attackPlayer(false);
-    if(k==="k"&&!e.repeat) attackPlayer(true);
+    if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();
+    if(k==="a"||k==="arrowleft")keys.left=true;
+    if(k==="d"||k==="arrowright")keys.right=true;
+    if(k==="w"||k==="arrowup")keys.up=true;
+    if(k==="s"||k==="arrowdown")keys.down=true;
+    if((k===" "||k==="w"||k==="arrowup")&&!e.repeat)jump();
+    if(k==="j"&&!e.repeat)startAttack(false);
+    if(k==="k"&&!e.repeat)startAttack(true);
   },{passive:false});
   window.addEventListener("keyup",e=>{
     const k=e.key.toLowerCase();
-    if(k==="arrowleft"||k==="a") held.left=false;
-    if(k==="arrowright"||k==="d") held.right=false;
-    if(k===" "||k==="shift") held.block=false;
+    if(k==="a"||k==="arrowleft")keys.left=false;
+    if(k==="d"||k==="arrowright")keys.right=false;
+    if(k==="w"||k==="arrowup")keys.up=false;
+    if(k==="s"||k==="arrowdown")keys.down=false;
   });
 })();
 </script>
