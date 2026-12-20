@@ -1,0 +1,435 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Animal Death Match — Demo</title>
+<style>
+  :root { color-scheme: dark; --blue:#24c7ff; --red:#ff4565; --yellow:#ffe13b; }
+  * { box-sizing:border-box }
+  body {
+    margin:0; min-height:100vh; background:#080b1d; color:#fff;
+    font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  }
+  button,select { font:inherit }
+  .wrap { max-width:1000px; margin:auto; padding:16px }
+  header { text-align:center; margin-bottom:12px }
+  h1 {
+    margin:0; font-size:clamp(28px,6vw,48px); line-height:1;
+    color:#ffbf28; text-shadow:3px 3px #ef3150,5px 5px #111;
+    font-weight:1000; font-style:italic; letter-spacing:1px;
+  }
+  .tagline { color:#a9dfff; font-size:13px; margin-top:7px; letter-spacing:2px }
+  .panel {
+    border:2px solid var(--blue); border-radius:14px; padding:14px;
+    background:linear-gradient(145deg,#111936,#090d20);
+    box-shadow:0 0 14px #168aff55;
+  }
+  h2 { margin:4px 0 10px; font-size:18px; color:var(--yellow) }
+  .section { margin:12px 0 18px }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+  .card {
+    border:1px solid #426a9d; color:#fff; background:#101b36;
+    border-radius:10px; padding:9px 5px; cursor:pointer; min-height:70px;
+    transition:.12s; touch-action:manipulation;
+  }
+  .card strong { display:block; font-size:13px; margin-top:4px }
+  .card .icon { font-size:24px; line-height:1 }
+  .card.selected { border:2px solid var(--yellow); box-shadow:0 0 12px #ffdf3f88; background:#27305a }
+  .card:hover { transform:translateY(-1px) }
+  .animal-grid { grid-template-columns:repeat(3,1fr) }
+  .difficulty { display:block; color:#a9c7e8; font-size:10px; margin-top:2px }
+  .start {
+    width:100%; padding:14px; border:0; border-radius:12px; cursor:pointer;
+    background:linear-gradient(#ffdf38,#ff8d19); color:#191020;
+    font-size:20px; font-weight:1000; text-transform:uppercase;
+    box-shadow:0 5px 0 #aa3e22;
+  }
+  .start:active { transform:translateY(3px); box-shadow:0 2px 0 #aa3e22 }
+  .hint { color:#9ab0d0; font-size:12px; line-height:1.5; margin:10px 2px 0 }
+  #gameScreen { display:none }
+  .gamebox { border:2px solid var(--blue); border-radius:12px; overflow:hidden; background:#050916 }
+  canvas { width:100%; height:auto; display:block; aspect-ratio:16/9; image-rendering:pixelated; touch-action:none }
+  .hudline {
+    padding:8px 10px; display:flex; justify-content:space-between; gap:8px;
+    align-items:center; background:#0b1024; font-weight:800; font-size:12px;
+  }
+  .meter { height:14px; background:#303849; border:1px solid #9ab0d0; border-radius:3px; overflow:hidden }
+  .health { height:100%; width:100%; background:linear-gradient(90deg,#26ee89,#a9ff4b); transition:width .15s }
+  .enemyhealth { background:linear-gradient(90deg,#ffca35,#ff3c58) }
+  .healthrow { display:grid; grid-template-columns:1fr auto; gap:5px; align-items:center; flex:1 }
+  .controls {
+    display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1.25fr; gap:8px;
+    margin-top:10px; user-select:none; -webkit-user-select:none;
+  }
+  .ctrl {
+    border:1px solid #4d7cb2; border-radius:12px; padding:13px 5px;
+    text-align:center; background:#111b36; color:white; font-weight:900;
+    touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .ctrl.attack { background:#69243a; border-color:#ff5b71 }
+  .ctrl.special { background:#644b13; border-color:#ffe13b; color:#fff2a1 }
+  .ctrl.block { background:#123b51; border-color:#24c7ff }
+  .ctrl.pressed { filter:brightness(1.7); transform:scale(.97) }
+  .below { display:flex; gap:8px; margin-top:10px }
+  .smallbtn {
+    flex:1; border:1px solid #47628b; border-radius:9px; padding:9px;
+    color:#dce9ff; background:#10172c; cursor:pointer
+  }
+  .result {
+    display:none; text-align:center; padding:9px; color:var(--yellow);
+    font-size:19px; font-weight:1000
+  }
+  @media (min-width:700px) {
+    .cards { grid-template-columns:repeat(5,1fr) }
+    .animal-grid { grid-template-columns:repeat(5,1fr) }
+  }
+  @media (max-width:480px) {
+    .wrap { padding:10px }
+    .panel { padding:10px }
+    .controls { gap:5px }
+    .ctrl { padding:12px 2px; font-size:12px }
+    .hudline { font-size:10px }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ANIMAL DEATH MATCH</h1>
+    <div class="tagline">NINE FRIENDS. NINE BEASTS. PICK YOUR FIGHT.</div>
+  </header>
+
+  <section id="selectScreen" class="panel">
+    <div class="section">
+      <h2>1. CHOOSE YOUR FIGHTER</h2>
+      <div id="friendCards" class="cards"></div>
+    </div>
+    <div class="section">
+      <h2>2. CHOOSE YOUR ANIMAL &amp; TERRAIN</h2>
+      <div id="animalCards" class="cards animal-grid"></div>
+    </div>
+    <button id="startBtn" class="start">Start the fight!</button>
+    <p class="hint">Everyone has the same core stats. Animals get tougher as their difficulty rises. Specials are equally strong—just differently ridiculous.</p>
+  </section>
+
+  <section id="gameScreen">
+    <div class="gamebox">
+      <div class="hudline">
+        <div class="healthrow"><span id="playerLabel">PLAYER</span><div class="meter"><div id="playerHealth" class="health"></div></div></div>
+        <strong id="timer">60</strong>
+        <div class="healthrow"><div class="meter"><div id="enemyHealth" class="health enemyhealth"></div></div><span id="enemyLabel">ANIMAL</span></div>
+      </div>
+      <canvas id="game" width="960" height="540" aria-label="Arcade fight"></canvas>
+      <div id="result" class="result"></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl" data-hold="left">◀<br>LEFT</button>
+      <button class="ctrl" data-hold="right">▶<br>RIGHT</button>
+      <button class="ctrl" data-action="jump">⬆<br>JUMP</button>
+      <button class="ctrl attack" data-action="attack">👊<br>ATTACK</button>
+      <button class="ctrl special" data-action="special">✨<br>SPECIAL</button>
+    </div>
+    <div class="controls" style="grid-template-columns:1fr">
+      <button class="ctrl block" data-hold="block">🛡️ HOLD TO BLOCK</button>
+    </div>
+    <div class="below">
+      <button id="rematchBtn" class="smallbtn">Rematch</button>
+      <button id="chooseBtn" class="smallbtn">Choose another fight</button>
+    </div>
+    <p class="hint">Keyboard: ←/→ or A/D to move · ↑/W to jump · J to attack · K for special · hold Space to block.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  const friends = [
+    {name:"Alan", face:"🧔🏻", special:"Sonic Roar", effect:"📣"},
+    {name:"Luke", face:"👨🏻", special:"Mystery Cough", effect:"☁️"},
+    {name:"Rick", face:"👨🏻", special:"Dumbbell Toss", effect:"🏋️"},
+    {name:"Jason", face:"👨🏼", special:"Guitar Solo", effect:"🎸"},
+    {name:"Callum", face:"👨🏻‍🦰", special:"Keg Toss", effect:"🛢️"},
+    {name:"Alastair", face:"🧔🏻", special:"Pool Cue Poke", effect:"🎱"},
+    {name:"Daniel", face:"👨🏼", special:"Giant Mode", effect:"💪"},
+    {name:"David", face:"🧢", special:"Noodle Arms", effect:"〰️"},
+    {name:"Neil", face:"👨🏻", special:"Blue Steel", effect:"✨"}
+  ];
+  const animals = [
+    {name:"Llama", icon:"🦙", stage:"High Andes", sky:"#f08167", ground:"#6c8b4b", diff:1, hp:75, speed:1.5, power:7, special:"SPIT"},
+    {name:"Giant Tortoise", icon:"🐢", stage:"Galápagos Coast", sky:"#43b4df", ground:"#b38c5f", diff:3, hp:145, speed:.65, power:12, special:"SHELL BASH"},
+    {name:"Donkey", icon:"🫏", stage:"Sunny Farm", sky:"#69c5ff", ground:"#76a54a", diff:2, hp:100, speed:1.35, power:9, special:"STUBBORN KICK"},
+    {name:"Domestic Pig", icon:"🐷", stage:"The Muddy Farm", sky:"#83c9ff", ground:"#9a7149", diff:2, hp:105, speed:1.25, power:10, special:"PIG CHARGE"},
+    {name:"Dairy Cow", icon:"🐄", stage:"Pasture", sky:"#83c9ff", ground:"#70a746", diff:3, hp:135, speed:1.05, power:12, special:"COW RUSH"},
+    {name:"Emperor Penguin", icon:"🐧", stage:"Antarctic Ice", sky:"#8ddcf2", ground:"#d7f2f7", diff:2, hp:105, speed:1.15, power:9, special:"BELLY SLIDE"},
+    {name:"Sheep", icon:"🐑", stage:"Green Hills", sky:"#7ac8ff", ground:"#78a64d", diff:1, hp:80, speed:1.45, power:8, special:"WOOLLY HEADBUTT"},
+    {name:"Ostrich", icon:"🦤", stage:"Savannah", sky:"#f5b768", ground:"#c19755", diff:3, hp:115, speed:1.8, power:11, special:"RAPID KICK"},
+    {name:"Horse", icon:"🐎", stage:"Ranch", sky:"#73bfff", ground:"#78a34a", diff:4, hp:150, speed:1.9, power:14, special:"THUNDERING CHARGE"}
+  ];
+
+  let friendIndex = 0, animalIndex = 0;
+  const $ = id => document.getElementById(id);
+  const friendCards = $("friendCards"), animalCards = $("animalCards");
+
+  function renderCards() {
+    friendCards.innerHTML = friends.map((f,i) =>
+      `<button class="card ${i===friendIndex?'selected':''}" data-friend="${i}"><span class="icon">${f.face}</span><strong>${f.name}</strong></button>`
+    ).join("");
+    animalCards.innerHTML = animals.map((a,i) =>
+      `<button class="card ${i===animalIndex?'selected':''}" data-animal="${i}"><span class="icon">${a.icon}</span><strong>${a.name}</strong><span class="difficulty">${"★".repeat(a.diff)}${"☆".repeat(4-a.diff)} · ${a.stage}</span></button>`
+    ).join("");
+    friendCards.querySelectorAll("[data-friend]").forEach(b => b.onclick = () => { friendIndex=+b.dataset.friend; renderCards(); });
+    animalCards.querySelectorAll("[data-animal]").forEach(b => b.onclick = () => { animalIndex=+b.dataset.animal; renderCards(); });
+  }
+  renderCards();
+
+  const canvas=$("game"), ctx=canvas.getContext("2d");
+  let game=null, last=0, held={left:false,right:false,block:false};
+  let floating=[], screenShake=0;
+
+  function startFight() {
+    const f=friends[friendIndex], a=animals[animalIndex];
+    game={
+      f,a, player:{x:245,y:420,vy:0,hp:100,max:100,face:1,attack:0,stun:0,cd:0,hit:false},
+      enemy:{x:715,y:420,vy:0,hp:a.hp,max:a.hp,face:-1,attack:0,stun:0,cd:1,hit:false},
+      time:60, ended:false, message:"FIGHT!", messageTime:1.2, specialCd:0
+    };
+    floating=[]; screenShake=0; held={left:false,right:false,block:false};
+    $("selectScreen").style.display="none"; $("gameScreen").style.display="block";
+    $("result").style.display="none";
+    $("playerLabel").textContent=f.name.toUpperCase();
+    $("enemyLabel").textContent=a.name.toUpperCase();
+    requestAnimationFrame(loop);
+  }
+  $("startBtn").onclick=startFight;
+  $("rematchBtn").onclick=startFight;
+  $("chooseBtn").onclick=() => { game=null; $("gameScreen").style.display="none"; $("selectScreen").style.display="block"; };
+
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function say(text) { game.message=text; game.messageTime=1.25; }
+  function pop(text,x,y,color="#fff") { floating.push({text,x,y,life:.85,color}); }
+
+  function attackPlayer(special=false) {
+    if(!game || game.ended) return;
+    const p=game.player, e=game.enemy;
+    if(special) {
+      if(game.specialCd>0) { say("SPECIAL RECHARGING!"); return; }
+      game.specialCd=5.5; p.attack=.55; p.hit=true;
+      const reach=300;
+      if(Math.abs(e.x-p.x)<reach) {
+        e.hp=Math.max(0,e.hp-19); e.stun=.65; screenShake=8;
+        pop(game.f.effect,e.x,300,"#ffe13b"); pop("SPECIAL!",(p.x+e.x)/2,250,"#ffe13b");
+      } else pop("TOO FAR!",p.x+80,315,"#ffe13b");
+      say(game.f.special.toUpperCase()+"!");
+      checkEnd();
+    } else {
+      if(p.attack>.1) return;
+      p.attack=.28; p.hit=true;
+      if(Math.abs(e.x-p.x)<115) {
+        e.hp=Math.max(0,e.hp-8); e.stun=Math.max(e.stun,.18); screenShake=3;
+        pop("BONK!",e.x,310,"#fff");
+      } else pop("WHIFF!",p.x+40,320,"#cde7ff");
+      checkEnd();
+    }
+  }
+  function jump() {
+    if(game && !game.ended && game.player.y>=419) game.player.vy=-10.5;
+  }
+  function enemyAttack() {
+    const e=game.enemy, p=game.player;
+    e.attack=.55; e.hit=true;
+    if(Math.abs(p.x-e.x)<125) {
+      if(held.block) {
+        p.hp=Math.max(0,p.hp-game.a.power*.25); pop("BLOCK!",p.x,310,"#59ddff");
+      } else {
+        p.hp=Math.max(0,p.hp-game.a.power); p.stun=.12; screenShake=5;
+        pop(game.a.special+"!",p.x,305,"#ff866d");
+      }
+      checkEnd();
+    }
+  }
+  function checkEnd() {
+    if(game.player.hp<=0) finish(false);
+    else if(game.enemy.hp<=0) finish(true);
+  }
+  function finish(win) {
+    if(game.ended) return;
+    game.ended=true;
+    const text=win ? `${game.f.name.toUpperCase()} WINS!` : `${game.a.name.toUpperCase()} WINS!`;
+    $("result").textContent=text+" — "+(win?"ANIMAL OUTPLAYED!":"THE BEAST TAKES IT!");
+    $("result").style.display="block";
+    say(win?"VICTORY!":"DEFEAT!");
+  }
+
+  function update(dt) {
+    if(!game) return;
+    const p=game.player, e=game.enemy;
+    if(!game.ended) {
+      game.time-=dt;
+      if(game.time<=0) {
+        game.time=0;
+        finish(p.hp>=e.hp*(100/e.max));
+      }
+      if(p.stun>0) p.stun-=dt;
+      if(e.stun>0) e.stun-=dt;
+      if(p.attack>0) p.attack-=dt;
+      if(e.attack>0) e.attack-=dt;
+      if(game.specialCd>0) game.specialCd-=dt;
+
+      if(p.stun<=0) {
+        if(held.left) p.x-=235*dt;
+        if(held.right) p.x+=235*dt;
+      }
+      p.x=clamp(p.x,65,895);
+      p.face=e.x>p.x?1:-1;
+      e.face=p.x>e.x?1:-1;
+      p.y+=p.vy; p.vy+=.55;
+      if(p.y>420) {p.y=420;p.vy=0;}
+
+      const distance=Math.abs(p.x-e.x);
+      if(e.stun<=0) {
+        if(distance>94) e.x+=e.face*game.a.speed*75*dt;
+        else if(e.cd<=0) { enemyAttack(); e.cd=Math.max(.8,1.65-game.a.diff*.12); }
+      }
+      e.x=clamp(e.x,65,895);
+      if(e.cd>0) e.cd-=dt;
+      if(game.messageTime>0) game.messageTime-=dt;
+    }
+    floating.forEach(f=>{f.y-=35*dt;f.life-=dt;});
+    floating=floating.filter(f=>f.life>0);
+    screenShake=Math.max(0,screenShake-30*dt);
+    $("playerHealth").style.width=(p.hp/p.max*100)+"%";
+    $("enemyHealth").style.width=(e.hp/e.max*100)+"%";
+    $("timer").textContent=Math.ceil(game.time);
+  }
+
+  function drawBackground() {
+    const a=game.a;
+    let grad=ctx.createLinearGradient(0,0,0,440);
+    grad.addColorStop(0,a.sky); grad.addColorStop(1,"#e1d6a1");
+    ctx.fillStyle=grad; ctx.fillRect(0,0,960,540);
+
+    // Retro sunset / mountain layers
+    ctx.fillStyle="#ffe58a"; ctx.beginPath(); ctx.arc(760,135,60,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#425b8a"; ctx.beginPath(); ctx.moveTo(0,340); ctx.lineTo(170,145); ctx.lineTo(325,340); ctx.lineTo(500,180); ctx.lineTo(700,350); ctx.lineTo(845,195); ctx.lineTo(960,330); ctx.lineTo(960,430); ctx.lineTo(0,430); ctx.fill();
+    ctx.fillStyle="#7292a0"; ctx.beginPath(); ctx.moveTo(90,340); ctx.lineTo(170,145); ctx.lineTo(250,340); ctx.lineTo(500,180); ctx.lineTo(610,350); ctx.lineTo(845,195); ctx.lineTo(900,340); ctx.fill();
+    // Distant blocky trees / rocks
+    for(let i=0;i<15;i++){
+      const x=i*75+((i%2)*18), y=330+(i%3)*13;
+      ctx.fillStyle=i%2?"#23523f":"#356846";
+      ctx.fillRect(x,y,12,88); ctx.fillRect(x-16,y+10,44,18); ctx.fillRect(x-10,y-7,34,20);
+    }
+    ctx.fillStyle=a.ground; ctx.fillRect(0,405,960,135);
+    ctx.fillStyle="#313942"; ctx.fillRect(0,423,960,6);
+    for(let i=0;i<90;i++){
+      ctx.fillStyle=i%2?"#e8cb7a":"#3e6040";
+      ctx.fillRect((i*97)%960,430+((i*41)%100),3+(i%4),2);
+    }
+    ctx.fillStyle="#20283a"; ctx.fillRect(0,520,960,20);
+    ctx.fillStyle="#fff"; ctx.font="bold 14px monospace"; ctx.textAlign="center";
+    ctx.fillText(game.a.stage.toUpperCase(),480,510);
+  }
+
+  function drawHuman(p) {
+    ctx.save(); ctx.translate(p.x,p.y); ctx.scale(p.face,1);
+    const bob=Math.sin(performance.now()/95)*2;
+    // shadow
+    ctx.fillStyle="#1118"; ctx.beginPath(); ctx.ellipse(0,5,42,8,0,0,Math.PI*2); ctx.fill();
+    // legs
+    ctx.strokeStyle="#18233b"; ctx.lineWidth=13; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-8,-32); ctx.lineTo(-16,-4); ctx.lineTo(-27,0); ctx.moveTo(8,-32); ctx.lineTo(17,-5); ctx.lineTo(28,0); ctx.stroke();
+    // body
+    ctx.fillStyle="#f2f0e7"; ctx.beginPath(); ctx.roundRect(-24,-77+bob,48,50,9); ctx.fill();
+    ctx.fillStyle="#2464bc"; ctx.fillRect(-3,-74+bob,7,42);
+    // arms
+    ctx.strokeStyle="#e7b18a"; ctx.lineWidth=11; ctx.beginPath();
+    ctx.moveTo(-20,-68+bob); ctx.lineTo(-34,-49); ctx.lineTo(-29,-39);
+    ctx.moveTo(20,-68+bob); ctx.lineTo(34,-53); ctx.lineTo(29,-43); ctx.stroke();
+    // gloves
+    ctx.fillStyle="#db3548"; ctx.beginPath(); ctx.arc(-29,-39,8,0,7); ctx.arc(29,-43,8,0,7); ctx.fill();
+    // head and selected friend's face
+    ctx.fillStyle="#e8b891"; ctx.beginPath(); ctx.arc(0,-91+bob,17,0,7); ctx.fill();
+    ctx.font="24px serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(game.f.face,0,-94+bob);
+    // special/attack accent
+    if(p.attack>.12) {
+      ctx.fillStyle="#fff27a"; ctx.font="bold 30px monospace"; ctx.fillText("✦",48,-70);
+    }
+    ctx.restore();
+  }
+  function drawAnimal(e) {
+    ctx.save(); ctx.translate(e.x,e.y); ctx.scale(e.face,1);
+    ctx.fillStyle="#1118"; ctx.beginPath(); ctx.ellipse(0,5,52,9,0,0,Math.PI*2); ctx.fill();
+    const size=game.a.diff>=3?82:72;
+    ctx.font=`${size}px serif`; ctx.textAlign="center"; ctx.textBaseline="bottom";
+    const wobble=e.attack>0?Math.sin(performance.now()/35)*5:0;
+    ctx.fillText(game.a.icon,wobble,-3);
+    if(e.stun>0) {
+      ctx.font="22px serif"; ctx.fillText("⭐",0,-93);
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    if(!game) return;
+    ctx.save();
+    if(screenShake) ctx.translate((Math.random()-.5)*screenShake,(Math.random()-.5)*screenShake);
+    drawBackground();
+    // pixel arcade frame
+    ctx.strokeStyle="#142b50"; ctx.lineWidth=5; ctx.strokeRect(4,4,952,532);
+    drawHuman(game.player); drawAnimal(game.enemy);
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    if(game.messageTime>0) {
+      ctx.font="1000 35px system-ui"; ctx.lineWidth=5; ctx.strokeStyle="#13152b";
+      ctx.strokeText(game.message,480,100); ctx.fillStyle="#ffe13b"; ctx.fillText(game.message,480,100);
+    }
+    floating.forEach(f=>{
+      ctx.globalAlpha=clamp(f.life/.3,0,1);
+      ctx.fillStyle=f.color; ctx.font="bold 22px monospace"; ctx.fillText(f.text,f.x,f.y);
+      ctx.globalAlpha=1;
+    });
+    ctx.font="bold 14px monospace"; ctx.fillStyle="#fff";
+    ctx.fillText("SPECIAL "+(game.specialCd>0?Math.ceil(game.specialCd)+"s":"READY"),480,35);
+    ctx.restore();
+  }
+
+  function loop(now) {
+    if(!game) return;
+    const dt=Math.min(.035,(now-last)/1000||0); last=now;
+    update(dt); draw();
+    if(!game.ended) requestAnimationFrame(loop);
+    else { draw(); }
+  }
+
+  function action(name) {
+    if(name==="attack") attackPlayer(false);
+    if(name==="special") attackPlayer(true);
+    if(name==="jump") jump();
+  }
+  document.querySelectorAll("[data-action]").forEach(btn => {
+    btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.classList.add("pressed");action(btn.dataset.action);});
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,()=>btn.classList.remove("pressed")));
+  });
+  document.querySelectorAll("[data-hold]").forEach(btn => {
+    const key=btn.dataset.hold;
+    btn.addEventListener("pointerdown",e=>{e.preventDefault();held[key]=true;btn.classList.add("pressed");});
+    const release=()=>{held[key]=false;btn.classList.remove("pressed");};
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>btn.addEventListener(ev,release));
+  });
+  window.addEventListener("keydown",e=>{
+    const k=e.key.toLowerCase();
+    if(["arrowleft","arrowright","arrowup"," "].includes(k)) e.preventDefault();
+    if(k==="arrowleft"||k==="a") held.left=true;
+    if(k==="arrowright"||k==="d") held.right=true;
+    if(k===" "||k==="shift") held.block=true;
+    if((k==="arrowup"||k==="w")&&!e.repeat) jump();
+    if(k==="j"&&!e.repeat) attackPlayer(false);
+    if(k==="k"&&!e.repeat) attackPlayer(true);
+  },{passive:false});
+  window.addEventListener("keyup",e=>{
+    const k=e.key.toLowerCase();
+    if(k==="arrowleft"||k==="a") held.left=false;
+    if(k==="arrowright"||k==="d") held.right=false;
+    if(k===" "||k==="shift") held.block=false;
+  });
+})();
+</script>
+</body>
+</html>
