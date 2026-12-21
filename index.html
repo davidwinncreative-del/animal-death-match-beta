@@ -49,6 +49,7 @@
   .start:active { transform:translateY(2px); box-shadow:0 2px 0 #a94325; }
   .hint { margin:9px 2px 0; color:#a5b7d2; font-size:12px; line-height:1.45; }
   #gameScreen { display:none; }
+
   .hud {
     display:grid; grid-template-columns:1fr auto 1fr; gap:9px;
     align-items:center; width:100%; margin:0 auto 6px;
@@ -66,6 +67,7 @@
   }
   #enemyHealth { background:linear-gradient(90deg,#ffcd36,#ff3d5b); }
   #timer { color:var(--yellow); font-size:17px; min-width:30px; text-align:center; }
+
   .arena {
     position:relative; overflow:hidden; border:2px solid var(--blue);
     border-radius:12px; background:#060a17; width:100%; aspect-ratio:16/9;
@@ -78,6 +80,8 @@
     text-align:center; text-shadow:2px 3px #111,0 0 8px #111;
     pointer-events:none; white-space:nowrap;
   }
+
+  /* Fixed to the viewport, outside the arena, so it cannot be clipped. */
   #resultOverlay {
     display:none; position:fixed; inset:0; z-index:1000;
     align-items:center; justify-content:center; overflow-y:auto;
@@ -112,6 +116,7 @@
     border-color:#ffe23d; color:#251800;
     background:linear-gradient(#ffe342,#ff9a1b);
   }
+
   .controlDeck {
     display:flex; align-items:center; justify-content:space-between;
     gap:14px; padding:15px 5px 24px; min-height:138px;
@@ -235,7 +240,6 @@
       <div id="toast"></div>
     </div>
 
-    <!-- Fixed to the screen and outside the arena, so it cannot be clipped. -->
     <div id="resultOverlay">
       <div class="resultCard">
         <h2 id="resultTitle">VICTORY!</h2>
@@ -448,7 +452,7 @@
       },
       e:{
         x:710,z:.48,hp:a.hp,max:a.hp,
-        face:-1,stun:0,
+        face:-1,hitFlash:0,
         mode:"chase",modeTime:0,attackCd:1.1,
         chargeHit:false,chargeDirection:-1
       }
@@ -509,14 +513,14 @@
     draw();
   }
 
-  function hitEnemy(damage,stun) {
+  function hitEnemy(damage,_stun) {
     if (!game || game.ended) return;
 
     const e = game.e;
     e.hp = Math.max(0,e.hp-damage);
 
-    // Cap animal hit-stun. Repeated attacks can no longer keep it frozen.
-    e.stun = Math.min(0.12,Math.max(0,e.stun,stun));
+    // Feedback only: hits never pause the animal's AI or attack pattern.
+    e.hitFlash = 0.14;
 
     game.special = clamp(game.special+24,0,100);
     shake = 4;
@@ -665,9 +669,9 @@
     const p = game.p;
     const a = game.a;
 
-    if (e.stun>0) {
-      e.stun -= dt;
-      return;
+    // Hit flash is cosmetic only. Do not return here: the animal AI keeps running.
+    if (e.hitFlash>0) {
+      e.hitFlash = Math.max(0,e.hitFlash-dt);
     }
 
     if (e.mode==="chase") {
@@ -831,7 +835,6 @@
     $("specialBtn").classList.toggle("ready",game.special>=100);
   }
 
-  // Keep every lane on the foreground floor beneath the background scenery.
   function worldY(z) {
     return 424+(z-.22)*105;
   }
@@ -879,14 +882,17 @@
     ctx.strokeStyle = "#ffffff3b";
     ctx.lineWidth = 2;
     ctx.setLineDash([8,10]);
+
     ctx.beginPath();
     ctx.moveTo(0,worldY(.34)+5);
     ctx.lineTo(960,worldY(.34)+5);
     ctx.stroke();
+
     ctx.beginPath();
     ctx.moveTo(0,worldY(.68)+5);
     ctx.lineTo(960,worldY(.68)+5);
     ctx.stroke();
+
     ctx.setLineDash([]);
 
     for (let i=0;i<100;i++) {
@@ -972,7 +978,13 @@
 
     ctx.save();
     ctx.translate(e.x,base);
-    ctx.scale(e.face*scale,scale);
+
+    /*
+      The animal emoji's unflipped art faces left.
+      Invert the old facing multiplier so an animal to the right
+      faces left toward the player, and vice versa.
+    */
+    ctx.scale(-e.face*scale,scale);
 
     ctx.fillStyle = "#10101855";
     ctx.beginPath();
@@ -999,7 +1011,8 @@
       ctx.fillRect(-38,-100,76,5);
     }
 
-    if (e.stun>0) {
+    // Hit feedback is visual only and never interrupts animal behaviour.
+    if (e.hitFlash>0) {
       ctx.font = "22px serif";
       ctx.fillText("⭐",0,-108);
     }
