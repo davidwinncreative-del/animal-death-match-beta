@@ -1,1 +1,1265 @@
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Daniel vs. Sheep — Sprite Demo</title>
+<style>
+  :root { color-scheme:dark; --blue:#25caff; --gold:#ffe23d; }
+  * { box-sizing:border-box; }
 
+  body {
+    margin:0;
+    padding:10px;
+    background:#070a18;
+    color:#fff;
+    font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  }
+
+  .wrap { width:min(100%,960px); margin:auto; }
+  header { text-align:center; margin:0 0 9px; }
+
+  h1 {
+    margin:0;
+    color:#ffbd27;
+    font-size:clamp(24px,6vw,40px);
+    font-weight:1000;
+    font-style:italic;
+    text-shadow:3px 3px #ef3150;
+  }
+
+  .subtitle { color:#b8d9fa; font-size:12px; margin-top:3px; }
+
+  .hud {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    align-items:center;
+    font-size:12px;
+    font-weight:900;
+    margin-bottom:6px;
+  }
+
+  .name { margin-bottom:3px; }
+  .name.right { text-align:right; }
+
+  .meter {
+    height:14px;
+    border:1px solid #b9d5ef;
+    border-radius:4px;
+    overflow:hidden;
+    background:#29344a;
+  }
+
+  .health {
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#23e789,#b5ff48);
+    transition:width .18s ease;
+  }
+
+  #enemyHealth { background:linear-gradient(90deg,#ffcd36,#ff3d5b); }
+
+  .arena {
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    overflow:hidden;
+    border:2px solid var(--blue);
+    border-radius:12px;
+    box-shadow:0 0 15px #168aff44;
+    background:#17284c;
+  }
+
+  #fight { display:block; width:100%; height:100%; }
+
+  #toast {
+    position:absolute;
+    top:8%;
+    left:50%;
+    transform:translateX(-50%);
+    color:var(--gold);
+    font-weight:1000;
+    font-size:clamp(15px,4vw,29px);
+    white-space:nowrap;
+    text-shadow:2px 3px #111;
+    pointer-events:none;
+    text-align:center;
+  }
+
+  .deck {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 4px 7px;
+  }
+
+  #stick {
+    position:relative;
+    flex:0 0 clamp(78px,22vw,110px);
+    width:clamp(78px,22vw,110px);
+    aspect-ratio:1;
+    border-radius:50%;
+    border:3px solid #a9dfffaa;
+    background:#07162c;
+    box-shadow:inset 0 0 17px #24caff33,0 3px 9px #0008;
+    touch-action:none;
+    user-select:none;
+  }
+
+  #stick:before {
+    content:"";
+    position:absolute;
+    inset:16%;
+    border:1px dashed #a9dfff66;
+    border-radius:50%;
+  }
+
+  #nub {
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:43%;
+    height:43%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    border:2px solid #d9f5ff;
+    background:radial-gradient(circle at 35% 30%,#70dfff,#1374a9 75%);
+    pointer-events:none;
+  }
+
+  .stickLabel {
+    position:absolute;
+    top:50%;
+    width:100%;
+    transform:translateY(-50%);
+    text-align:center;
+    color:#e0f6ff99;
+    font-size:9px;
+    font-weight:900;
+    pointer-events:none;
+  }
+
+  .actions {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:5px;
+  }
+
+  .charge {
+    width:clamp(56px,16vw,74px);
+    text-align:center;
+    font-size:9px;
+    color:#fff4ad;
+    font-weight:1000;
+  }
+
+  .chargeTrack {
+    height:8px;
+    border:1px solid white;
+    border-radius:5px;
+    overflow:hidden;
+    background:#292a3d;
+  }
+
+  #chargeFill {
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#ff8d1b,#fff34d);
+    transition:width .12s;
+  }
+
+  .buttonRow { display:flex; gap:clamp(5px,1.7vw,10px); }
+
+  .btn {
+    width:clamp(54px,15.5vw,74px);
+    aspect-ratio:1;
+    border-radius:50%;
+    border:2px solid #d7ebff;
+    color:white;
+    font-size:clamp(9px,2.5vw,12px);
+    font-weight:1000;
+    text-shadow:1px 2px #111;
+    touch-action:none;
+    box-shadow:0 4px 0 #0007;
+    user-select:none;
+  }
+
+  .btn:active,.btn.pressed { transform:scale(.94); filter:brightness(1.3); }
+  #jump { background:linear-gradient(#397dec,#154092); }
+  #attack { background:linear-gradient(#ff675b,#a91640); }
+  #special { background:linear-gradient(#ffd94c,#c96511); }
+  #special.ready { box-shadow:0 0 15px var(--gold),0 4px 0 #0007; }
+
+  .note {
+    color:#9fb4d2;
+    font-size:12px;
+    line-height:1.45;
+    margin:5px 2px;
+  }
+
+  #assetNote {
+    color:#9fb4d2;
+    font-size:11px;
+    margin-top:7px;
+    text-align:center;
+  }
+
+  #result {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:5;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    background:#050916df;
+    opacity:0;
+    transition:opacity .45s ease;
+  }
+
+  #result.visible { opacity:1; }
+
+  .resultCard {
+    width:min(92vw,470px);
+    padding:14px;
+    text-align:center;
+    border:3px solid var(--gold);
+    border-radius:16px;
+    background:linear-gradient(145deg,#17234a,#090d20);
+    box-shadow:0 0 25px #ffd83d88;
+  }
+
+  #resultTitle {
+    color:var(--gold);
+    font-size:clamp(23px,6vw,36px);
+    margin:0 0 8px;
+  }
+
+  #winnerCanvas {
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:9px;
+    background:#111a34;
+  }
+
+  .resultButtons { display:flex; gap:9px; margin-top:10px; }
+
+  .resultButtons button {
+    flex:1;
+    min-height:44px;
+    border-radius:9px;
+    border:1px solid #8ab7e9;
+    background:#152549;
+    color:white;
+    font-weight:900;
+  }
+
+  .resultButtons button:first-child {
+    color:#251800;
+    border-color:var(--gold);
+    background:linear-gradient(#ffe342,#ff9a1b);
+  }
+
+  @media (min-width:650px) {
+    .deck { justify-content:center; gap:70px; }
+    .actions { flex:0 0 300px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ANIMAL DEATH MATCH</h1>
+    <div class="subtitle">SPRITE DEMO · DANIEL VS. SHEEP</div>
+  </header>
+
+  <div class="hud">
+    <div>
+      <div class="name">DANIEL</div>
+      <div class="meter"><div id="playerHealth" class="health"></div></div>
+    </div>
+    <div>
+      <div class="name right">SHEEP</div>
+      <div class="meter"><div id="enemyHealth" class="health"></div></div>
+    </div>
+  </div>
+
+  <div class="arena">
+    <canvas id="fight" width="960" height="540"></canvas>
+    <div id="toast">LOADING SPRITES…</div>
+  </div>
+
+  <div class="deck">
+    <div id="stick" aria-label="Movement joystick">
+      <div class="stickLabel">MOVE</div>
+      <div id="nub"></div>
+    </div>
+
+    <div class="actions">
+      <div class="charge">
+        SPECIAL
+        <div class="chargeTrack"><div id="chargeFill"></div></div>
+      </div>
+      <div class="buttonRow">
+        <button id="jump" class="btn">JUMP</button>
+        <button id="attack" class="btn">ATTACK</button>
+        <button id="special" class="btn">SPECIAL</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    Special starts ready. Activate Giant Mode, then land a punch within 2.4 seconds
+    for double damage. The sheep may dodge, flee after a combo, then charge after a warning.
+    Keyboard: arrows/WASD, Space to jump, J to attack, K for special.
+  </p>
+  <div id="assetNote"></div>
+</div>
+
+<div id="result">
+  <div class="resultCard">
+    <h2 id="resultTitle"></h2>
+    <canvas id="winnerCanvas" width="640" height="280"></canvas>
+    <div class="resultButtons">
+      <button id="rematch">Rematch</button>
+      <button id="restart">Restart demo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const BASE =
+    "https://raw.githubusercontent.com/davidwinncreative-del/animal-death-match-beta/main/";
+
+  const files = {
+    idle: "daniel-idle.png",
+    punch: "daniel-punch.png",
+    win: "daniel-win.png",
+    knockout: "daniel-knockout.png",
+    sheep: "sheep.png"
+  };
+
+  const images = {};
+  const boundsCache = {};
+  const $ = id => document.getElementById(id);
+  const canvas = $("fight");
+  const ctx = canvas.getContext("2d");
+  const winnerCanvas = $("winnerCanvas");
+  const winCtx = winnerCanvas.getContext("2d");
+  const input = {x:0,y:0,left:false,right:false,up:false,down:false};
+
+  let game = null;
+  let last = 0;
+  let shake = 0;
+  let pops = [];
+  let stickPointer = null;
+  let resultTimer = null;
+
+  const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+
+  function loadSprites() {
+    return Promise.all(Object.entries(files).map(([key,file]) =>
+      new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          images[key] = img;
+          resolve({key,ok:true});
+        };
+        img.onerror = () => resolve({key,ok:false});
+        img.src = BASE + file;
+      })
+    ));
+  }
+
+  function visibleBounds(key) {
+    if (boundsCache[key]) return boundsCache[key];
+
+    const image = images[key];
+    if (!image) return null;
+
+    const fallback = {
+      x:0, y:0, w:image.naturalWidth, h:image.naturalHeight
+    };
+
+    try {
+      const temp = document.createElement("canvas");
+      temp.width = image.naturalWidth;
+      temp.height = image.naturalHeight;
+
+      const c = temp.getContext("2d",{willReadFrequently:true});
+      c.drawImage(image,0,0);
+
+      const data = c.getImageData(0,0,temp.width,temp.height).data;
+      let minX=temp.width, minY=temp.height, maxX=-1, maxY=-1;
+
+      for (let y=0;y<temp.height;y++) {
+        for (let x=0;x<temp.width;x++) {
+          if (data[(y*temp.width+x)*4+3] > 12) {
+            minX=Math.min(minX,x);
+            minY=Math.min(minY,y);
+            maxX=Math.max(maxX,x);
+            maxY=Math.max(maxY,y);
+          }
+        }
+      }
+
+      boundsCache[key] = maxX < minX
+        ? fallback
+        : {x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
+    } catch {
+      boundsCache[key] = fallback;
+    }
+
+    return boundsCache[key];
+  }
+
+  function say(text,seconds=1) {
+    if (!game) return;
+    game.toast=text;
+    game.toastTime=seconds;
+    $("toast").textContent=text;
+  }
+
+  function pop(text,x,y,color="#fff") {
+    pops.push({text,x,y,color,life:.75});
+  }
+
+  function updateHud() {
+    if (!game) return;
+
+    $("playerHealth").style.width =
+      `${clamp(game.p.hp / game.p.max * 100,0,100)}%`;
+    $("enemyHealth").style.width =
+      `${clamp(game.e.hp / game.e.max * 100,0,100)}%`;
+    $("chargeFill").style.width=`${game.special}%`;
+    $("special").classList.toggle("ready",game.special>=100);
+  }
+
+  function drawImageAt(target,key,x,bottom,targetHeight,faceRight=true,scaleMultiplier=1) {
+    const image=images[key];
+    const bounds=visibleBounds(key);
+    if (!image || !bounds) return;
+
+    const scaledHeight=targetHeight*scaleMultiplier;
+    const scale=scaledHeight/bounds.h;
+    const width=bounds.w*scale;
+
+    target.save();
+    target.translate(x,bottom);
+    if (!faceRight) target.scale(-1,1);
+    target.imageSmoothingEnabled=false;
+    target.drawImage(
+      image,
+      bounds.x,bounds.y,bounds.w,bounds.h,
+      -width/2,-scaledHeight,width,scaledHeight
+    );
+    target.restore();
+  }
+
+  function startFight() {
+    if (resultTimer) {
+      clearTimeout(resultTimer);
+      resultTimer=null;
+    }
+
+    $("result").classList.remove("visible");
+    $("result").style.display="none";
+
+    game = {
+      clock:0,
+      ended:false,
+      winner:null,
+
+      // No round countdown. The match ends when a health bar reaches zero.
+      special:100,
+      specialArmed:false,
+      specialTime:0,
+      giantVisual:false,
+      giantShrinkTimer:0,
+      giantPendingShrink:false,
+      swipes:0,
+
+      p:{
+        x:250,z:.56,hp:100,max:100,
+        face:1,jumpY:0,jumpV:0,stun:0,
+        attack:null,attackCd:0,vx:0,vz:0
+      },
+
+      e:{
+        x:710,z:.56,hp:100,max:100,
+        mode:"chase",modeTime:0,attackCd:1.1,
+        hitFlash:0,combo:0,comboTimer:0,dodgeCd:0,
+        escapeDir:1,escapeLane:.88,retreatDir:1,
+        chargeDir:-1,chargeHit:false
+      },
+
+      toast:"FIGHT!",
+      toastTime:1.1
+    };
+
+    input.x=0;
+    input.y=0;
+    input.left=false;
+    input.right=false;
+    input.up=false;
+    input.down=false;
+
+    pops=[];
+    shake=0;
+
+    $("toast").textContent="FIGHT!";
+    $("special").classList.add("ready");
+    updateHud();
+    resetStick();
+
+    last=0;
+    requestAnimationFrame(loop);
+  }
+
+  function finish(winner) {
+    if (!game || game.ended) return;
+
+    game.ended=true;
+    game.winner=winner;
+    shake=0;
+    input.x=0;
+    input.y=0;
+    $("toast").textContent="";
+
+    // Force the losing fighter's bar to empty, eliminating any visual mismatch.
+    if (winner==="daniel") {
+      game.e.hp=0;
+    } else {
+      game.p.hp=0;
+    }
+    updateHud();
+
+    $("resultTitle").textContent =
+      winner==="daniel" ? "DANIEL WINS!" : "SHEEP WINS!";
+
+    // Show the win/knockout pose for two seconds before displaying the result card.
+    draw();
+
+    resultTimer=setTimeout(() => {
+      if (!game) return;
+      drawWinnerCloseup(winner);
+      $("result").style.display="flex";
+      requestAnimationFrame(() => $("result").classList.add("visible"));
+    },2000);
+  }
+
+  function drawWinnerCloseup(winner) {
+    const c=winCtx;
+    const w=winnerCanvas.width;
+    const h=winnerCanvas.height;
+
+    c.clearRect(0,0,w,h);
+
+    const bg=c.createLinearGradient(0,0,0,h);
+    bg.addColorStop(0,"#344d84");
+    bg.addColorStop(1,"#11182f");
+    c.fillStyle=bg;
+    c.fillRect(0,0,w,h);
+
+    const spotlight=c.createRadialGradient(w/2,110,15,w/2,130,260);
+    spotlight.addColorStop(0,"#ffffff2d");
+    spotlight.addColorStop(1,"#ffffff00");
+    c.fillStyle=spotlight;
+    c.fillRect(0,0,w,h);
+
+    const key=winner==="daniel" ? "win" : "sheep";
+    const image=images[key];
+    const bounds=visibleBounds(key);
+
+    if (image && bounds) {
+      const targetHeight=winner==="daniel" ? 220 : 195;
+      const scale=targetHeight/bounds.h;
+      const width=bounds.w*scale;
+
+      c.imageSmoothingEnabled=false;
+      c.drawImage(
+        image,
+        bounds.x,bounds.y,bounds.w,bounds.h,
+        w/2-width/2,h-14-targetHeight,width,targetHeight
+      );
+    }
+  }
+
+  function damageSheep(amount) {
+    const e=game.e;
+
+    if (["escape","recover","retreat"].includes(e.mode)) {
+      pop("MISSED!",e.x,groundY(e.z)-65,"#cde7ff");
+      return;
+    }
+
+    e.hp=Math.max(0,e.hp-amount);
+    e.hitFlash=.12;
+    e.comboTimer=1.65;
+    e.combo++;
+    game.special=clamp(game.special+22,0,100);
+    shake=3;
+
+    pop("BONK!",e.x,groundY(e.z)-65);
+    updateHud();
+
+    if (e.hp<=0) {
+      finish("daniel");
+      return;
+    }
+
+    if (e.combo>=3) {
+      e.mode="hitStun";
+      e.modeTime=.18;
+      e.escapeDir=e.x>=game.p.x ? 1 : -1;
+      e.escapeLane=e.z<.58 ? .91 : .27;
+      e.combo=0;
+      e.comboTimer=0;
+      say("THE SHEEP BREAKS AWAY!",.8);
+    }
+  }
+
+  function damageDaniel(amount) {
+    const p=game.p;
+    p.hp=Math.max(0,p.hp-amount);
+    p.stun=.24;
+    shake=5;
+
+    pop("OUCH!",p.x,groundY(p.z)-60,"#ffb3a4");
+    updateHud();
+
+    if (p.hp<=0) finish("sheep");
+  }
+
+  function jump() {
+    if (!game || game.ended) return;
+
+    const p=game.p;
+    if (p.jumpY===0) {
+      p.jumpV=-760;
+      p.jumpY=-1;
+    }
+  }
+
+  function activateSpecial() {
+    if (!game || game.ended) return;
+
+    if (game.special<100) {
+      say("SPECIAL NOT READY!");
+      return;
+    }
+
+    game.special=0;
+    game.specialArmed=true;
+    game.specialTime=2.4;
+    game.giantVisual=true;
+    game.giantShrinkTimer=0;
+    game.giantPendingShrink=false;
+
+    $("special").classList.remove("ready");
+    say("GIANT MODE!",.8);
+    updateHud();
+  }
+
+  function attack() {
+    if (!game || game.ended) return;
+
+    const p=game.p;
+    if (p.attack || p.attackCd>0) return;
+
+    p.attack={
+      time:0,
+      hit:false,
+      powered:game.specialArmed
+    };
+    p.attackCd=.43;
+  }
+
+  function endGiantPunch() {
+    if (!game.giantPendingShrink) return;
+    game.giantPendingShrink=false;
+    game.giantShrinkTimer=.35;
+  }
+
+  function resolvePunch() {
+    const p=game.p;
+    const e=game.e;
+    const powered=p.attack.powered;
+    const dx=e.x-p.x;
+    const sameLane=Math.abs(p.z-e.z)<.26;
+
+    // Increased reach accounts for Daniel's extended fist and the sheep's body.
+    // The sheep's visual size is independent of this collision distance.
+    const reach=powered ? 250 : 230;
+    const facingSheep=dx===0 || Math.sign(dx)===p.face;
+
+    if (Math.abs(dx)<=reach && sameLane && facingSheep) {
+      damageSheep(powered ? 22 : 11);
+
+      if (powered) {
+        game.specialArmed=false;
+        game.specialTime=0;
+        game.giantPendingShrink=true;
+        say("GIANT PUNCH!",.7);
+        updateHud();
+      }
+    } else {
+      pop("WHIFF!",p.x+p.face*38,groundY(p.z)-60,"#cde7ff");
+
+      if (powered) {
+        game.specialArmed=false;
+        game.specialTime=0;
+        game.giantPendingShrink=true;
+        say("GIANT MODE FADES!",.7);
+        updateHud();
+      }
+    }
+  }
+
+  function sheepAttack() {
+    const p=game.p;
+    const e=game.e;
+    const close=Math.abs(p.x-e.x)<145;
+    const aligned=Math.abs(p.z-e.z)<.2;
+
+    if (close && aligned && p.jumpY===0) {
+      damageDaniel(9);
+    } else {
+      game.special=clamp(game.special+12,0,100);
+      pop("DODGED!",p.x,groundY(p.z)-75,"#6ef0ff");
+      updateHud();
+    }
+  }
+
+  function dodgeDanielAttack() {
+    const e=game.e;
+    const p=game.p;
+
+    if (!p.attack || p.attack.hit || e.dodgeCd>0 || e.mode!=="chase") return false;
+    if (Math.abs(p.x-e.x)>210 || Math.random()>.22) return false;
+
+    e.mode="escape";
+    e.modeTime=.58;
+    e.escapeDir=e.x>=p.x ? 1 : -1;
+    e.escapeLane=e.z<.58 ? .90 : .27;
+    e.dodgeCd=2.1;
+    e.combo=0;
+    p.attack.hit=true;
+
+    say("SHEEP DODGES!",.65);
+    pop("BAA-D MOVE!",e.x,groundY(e.z)-70,"#ffe23d");
+    return true;
+  }
+
+  function updateSheep(dt) {
+    const e=game.e;
+    const p=game.p;
+
+    if (e.hitFlash>0) e.hitFlash=Math.max(0,e.hitFlash-dt);
+    if (e.dodgeCd>0) e.dodgeCd-=dt;
+
+    if (e.comboTimer>0) {
+      e.comboTimer-=dt;
+      if (e.comboTimer<=0) e.combo=0;
+    }
+
+    if (e.mode==="chase") {
+      if (dodgeDanielAttack()) return;
+
+      const dx=p.x-e.x;
+      const dz=p.z-e.z;
+
+      if (Math.abs(dx)>118) e.x+=Math.sign(dx)*105*dt;
+      if (Math.abs(dz)>.08) e.z+=Math.sign(dz)*.34*dt;
+
+      e.x=clamp(e.x,45,915);
+      e.z=clamp(e.z,.22,.94);
+      e.attackCd-=dt;
+
+      if (e.attackCd<=0 && Math.abs(dx)<200 && Math.abs(dz)<.27) {
+        e.mode="swipeWindup";
+        e.modeTime=.58;
+        say("WOOLLY HEADBUTT!",.58);
+      } else if (e.attackCd<=0 && game.swipes>=2) {
+        e.mode="retreat";
+        e.modeTime=.75;
+        e.retreatDir=e.x>=p.x ? 1 : -1;
+        say("THE SHEEP BACKS OFF!",.8);
+      }
+      return;
+    }
+
+    if (e.mode==="hitStun") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="escape";
+        e.modeTime=.9;
+        say("THE SHEEP RUNS!",.7);
+      }
+      return;
+    }
+
+    if (e.mode==="escape") {
+      e.modeTime-=dt;
+      e.x+=e.escapeDir*290*dt;
+      e.z+=(e.escapeLane-e.z)*Math.min(1,3*dt);
+      e.x=clamp(e.x,40,920);
+
+      if (e.modeTime<=0) {
+        e.mode="recover";
+        e.modeTime=.7;
+      }
+      return;
+    }
+
+    if (e.mode==="recover") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="chase";
+        e.attackCd=.5;
+      }
+      return;
+    }
+
+    if (e.mode==="retreat") {
+      e.modeTime-=dt;
+      e.x+=e.retreatDir*185*dt;
+      e.x=clamp(e.x,45,915);
+
+      if (e.modeTime<=0) {
+        e.mode="chargeWindup";
+        e.modeTime=.85;
+        e.chargeDir=p.x<e.x ? -1 : 1;
+        e.chargeHit=false;
+        say("SHEEP CHARGE — DODGE!",.85);
+      }
+      return;
+    }
+
+    if (e.mode==="chargeWindup") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="charge";
+        e.modeTime=.72;
+        say("BAAA-CHARGE!",.55);
+      }
+      return;
+    }
+
+    if (e.mode==="charge") {
+      const old=e.x;
+      e.x=clamp(e.x+e.chargeDir*850*dt,35,925);
+
+      const crossed=(old-p.x)*(e.x-p.x)<=0;
+      const aligned=Math.abs(p.z-e.z)<.24;
+
+      if (crossed && !e.chargeHit) {
+        e.chargeHit=true;
+
+        if (aligned && p.jumpY===0) {
+          damageDaniel(15);
+        } else {
+          game.special=clamp(game.special+18,0,100);
+          pop("CHARGE DODGED!",p.x,groundY(p.z)-75,"#6ef0ff");
+          updateHud();
+        }
+      }
+
+      e.modeTime-=dt;
+      if (e.modeTime<=0 || e.x<=40 || e.x>=920) {
+        e.mode="chargeRecovery";
+        e.modeTime=.8;
+      }
+      return;
+    }
+
+    if (e.mode==="chargeRecovery") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="chase";
+        e.attackCd=.7;
+        game.swipes=0;
+      }
+      return;
+    }
+
+    if (e.mode==="swipeWindup") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        sheepAttack();
+
+        if (!game.ended) {
+          e.mode="swipeRecovery";
+          e.modeTime=.42;
+        }
+      }
+      return;
+    }
+
+    if (e.mode==="swipeRecovery") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="chase";
+        e.attackCd=1;
+        game.swipes++;
+      }
+    }
+  }
+
+  function groundY(z) {
+    return 418+(z-.22)*100;
+  }
+
+  function drawBackground() {
+    const sky=ctx.createLinearGradient(0,0,0,540);
+    sky.addColorStop(0,"#f0ad7c");
+    sky.addColorStop(.66,"#f3d79d");
+    sky.addColorStop(1,"#708c48");
+    ctx.fillStyle=sky;
+    ctx.fillRect(0,0,960,540);
+
+    ctx.fillStyle="#ffe991";
+    ctx.beginPath();
+    ctx.arc(775,105,48,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="#405b80";
+    ctx.beginPath();
+    ctx.moveTo(0,350);
+    ctx.lineTo(150,130);
+    ctx.lineTo(300,350);
+    ctx.lineTo(475,175);
+    ctx.lineTo(660,350);
+    ctx.lineTo(820,145);
+    ctx.lineTo(960,350);
+    ctx.lineTo(960,430);
+    ctx.lineTo(0,430);
+    ctx.fill();
+
+    ctx.fillStyle="#819b9d";
+    ctx.beginPath();
+    ctx.moveTo(90,350);
+    ctx.lineTo(150,130);
+    ctx.lineTo(225,350);
+    ctx.lineTo(475,175);
+    ctx.lineTo(555,350);
+    ctx.lineTo(820,145);
+    ctx.lineTo(900,350);
+    ctx.fill();
+
+    ctx.fillStyle="#78934a";
+    ctx.fillRect(0,405,960,135);
+
+    ctx.strokeStyle="#ffffff40";
+    ctx.setLineDash([8,10]);
+    ctx.beginPath();
+    ctx.moveTo(0,groundY(.38));
+    ctx.lineTo(960,groundY(.38));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0,groundY(.70));
+    ctx.lineTo(960,groundY(.70));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle="#273044";
+    ctx.fillRect(0,520,960,20);
+    ctx.fillStyle="#fff";
+    ctx.font="bold 14px monospace";
+    ctx.textAlign="center";
+    ctx.fillText("GREEN HILLS · DANIEL VS. SHEEP",480,510);
+  }
+
+  function playerImageKey() {
+    if (game.ended) {
+      return game.winner==="daniel" ? "win" : "knockout";
+    }
+    if (game.p.attack) return "punch";
+    return "idle";
+  }
+
+  function draw() {
+    if (!game) return;
+
+    ctx.save();
+
+    if (shake>0 && !game.ended) {
+      ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+    }
+
+    drawBackground();
+
+    const p=game.p;
+    const e=game.e;
+    const knockedOut=game.ended && game.winner==="sheep";
+
+    const danielScale=game.giantVisual ? 1.4 : 1;
+    const danielHeight=knockedOut
+      ? 145
+      : (p.attack ? 258 : 250)*danielScale;
+    const danielBottom=knockedOut
+      ? groundY(p.z)+5
+      : groundY(p.z)+p.jumpY;
+
+    drawImageAt(
+      ctx,
+      knockedOut ? "knockout" : playerImageKey(),
+      p.x,
+      danielBottom,
+      danielHeight,
+      p.face>0
+    );
+
+    /*
+      Scale only the sheep's appearance down by 15%.
+      This does not affect punch reach or sheep collision logic.
+    */
+    const sheepFacesRight=e.x<p.x;
+    drawImageAt(ctx,"sheep",e.x,groundY(e.z),220,sheepFacesRight,.85);
+
+    if (game.giantVisual && !game.ended) {
+      ctx.strokeStyle="#ffe23d";
+      ctx.lineWidth=4;
+      ctx.beginPath();
+      ctx.arc(p.x,groundY(p.z)-150,22+Math.sin(game.clock*14)*4,0,Math.PI*2);
+      ctx.stroke();
+    }
+
+    for (const item of pops) {
+      ctx.globalAlpha=clamp(item.life/.2,0,1);
+      ctx.fillStyle=item.color;
+      ctx.font="bold 20px monospace";
+      ctx.textAlign="center";
+      ctx.fillText(item.text,item.x,item.y);
+      ctx.globalAlpha=1;
+    }
+
+    ctx.strokeStyle="#143358";
+    ctx.lineWidth=5;
+    ctx.strokeRect(4,4,952,532);
+    ctx.restore();
+  }
+
+  function update(dt) {
+    if (!game || game.ended) return;
+
+    game.clock+=dt;
+
+    const p=game.p;
+    if (p.attackCd>0) p.attackCd-=dt;
+    if (p.stun>0) p.stun-=dt;
+
+    const dx=clamp(
+      input.x+(input.right?1:0)-(input.left?1:0),
+      -1,1
+    );
+    const dz=clamp(
+      input.y+(input.down?1:0)-(input.up?1:0),
+      -1,1
+    );
+
+    if (p.stun<=0) {
+      p.x=clamp(p.x+dx*280*dt,40,920);
+      p.z=clamp(p.z+dz*.72*dt,.22,.94);
+    }
+
+    if (p.jumpY<0) {
+      p.jumpV+=1650*dt;
+      p.jumpY+=p.jumpV*dt;
+
+      if (p.jumpY>=0) {
+        p.jumpY=0;
+        p.jumpV=0;
+      }
+    }
+
+    p.face=game.e.x>=p.x ? 1 : -1;
+
+    if (p.attack) {
+      p.attack.time+=dt;
+
+      if (!p.attack.hit && p.attack.time>=.17) {
+        p.attack.hit=true;
+        resolvePunch();
+      }
+
+      if (game && !game.ended && p.attack && p.attack.time>=.42) {
+        const powered=p.attack.powered;
+        p.attack=null;
+
+        if (powered && game.giantPendingShrink) {
+          game.giantPendingShrink=false;
+          game.giantShrinkTimer=.35;
+        }
+      }
+    }
+
+    if (game.specialArmed) {
+      game.specialTime-=dt;
+
+      if (game.specialTime<=0) {
+        game.specialArmed=false;
+        game.giantShrinkTimer=.35;
+        say("GIANT MODE FADES!",.65);
+      }
+    }
+
+    if (game.giantShrinkTimer>0) {
+      game.giantShrinkTimer-=dt;
+
+      if (game.giantShrinkTimer<=0) {
+        game.giantShrinkTimer=0;
+        game.giantVisual=false;
+      }
+    }
+
+    if (!game || game.ended) return;
+
+    updateSheep(dt);
+    if (!game || game.ended) return;
+
+    if (game.toastTime>0) {
+      game.toastTime-=dt;
+      if (game.toastTime<=0) $("toast").textContent="";
+    }
+
+    pops.forEach(item => {
+      item.y-=30*dt;
+      item.life-=dt;
+    });
+    pops=pops.filter(item=>item.life>0);
+    shake=Math.max(0,shake-34*dt);
+
+    updateHud();
+  }
+
+  function loop(now) {
+    if (!game || game.ended) return;
+
+    const dt=Math.min(.035,(now-last)/1000||0);
+    last=now;
+
+    update(dt);
+    draw();
+
+    if (game && !game.ended) requestAnimationFrame(loop);
+  }
+
+  const stick=$("stick");
+  const nub=$("nub");
+
+  function moveStick(event) {
+    const r=stick.getBoundingClientRect();
+    let x=(event.clientX-(r.left+r.width/2))/(r.width*.34);
+    let y=(event.clientY-(r.top+r.height/2))/(r.height*.34);
+    const length=Math.hypot(x,y);
+
+    if (length>1) {
+      x/=length;
+      y/=length;
+    }
+
+    if (Math.abs(x)<.15) x=0;
+    if (Math.abs(y)<.17) y=0;
+
+    input.x=x;
+    input.y=y;
+    nub.style.left=(50+x*33)+"%";
+    nub.style.top=(50+y*33)+"%";
+  }
+
+  function resetStick() {
+    stickPointer=null;
+    input.x=0;
+    input.y=0;
+    nub.style.left="50%";
+    nub.style.top="50%";
+  }
+
+  stick.addEventListener("pointerdown",event => {
+    event.preventDefault();
+    stickPointer=event.pointerId;
+    stick.setPointerCapture(event.pointerId);
+    moveStick(event);
+  });
+
+  stick.addEventListener("pointermove",event => {
+    if (event.pointerId===stickPointer) moveStick(event);
+  });
+
+  ["pointerup","pointercancel","lostpointercapture"].forEach(type => {
+    stick.addEventListener(type,resetStick);
+  });
+
+  function bindButton(id,action) {
+    const button=$(id);
+
+    button.addEventListener("pointerdown",event => {
+      event.preventDefault();
+      button.classList.add("pressed");
+      action();
+    });
+
+    ["pointerup","pointercancel","pointerleave"].forEach(type => {
+      button.addEventListener(type,() => button.classList.remove("pressed"));
+    });
+  }
+
+  bindButton("jump",jump);
+  bindButton("attack",attack);
+  bindButton("special",activateSpecial);
+
+  $("rematch").onclick=startFight;
+  $("restart").onclick=startFight;
+
+  window.addEventListener("keydown",event => {
+    const key=event.key.toLowerCase();
+
+    if (["arrowleft","arrowright","arrowup","arrowdown"," "].includes(key)) {
+      event.preventDefault();
+    }
+
+    if (key==="a" || key==="arrowleft") input.left=true;
+    if (key==="d" || key==="arrowright") input.right=true;
+    if (key==="w" || key==="arrowup") input.up=true;
+    if (key==="s" || key==="arrowdown") input.down=true;
+
+    if (key===" " && !event.repeat) jump();
+    if (key==="j" && !event.repeat) attack();
+    if (key==="k" && !event.repeat) activateSpecial();
+  },{passive:false});
+
+  window.addEventListener("keyup",event => {
+    const key=event.key.toLowerCase();
+
+    if (key==="a" || key==="arrowleft") input.left=false;
+    if (key==="d" || key==="arrowright") input.right=false;
+    if (key==="w" || key==="arrowup") input.up=false;
+    if (key==="s" || key==="arrowdown") input.down=false;
+  });
+
+  loadSprites().then(results => {
+    const missing=results
+      .filter(result=>!result.ok)
+      .map(result=>files[result.key]);
+
+    if (missing.length) {
+      $("assetNote").textContent="Could not load: "+missing.join(", ");
+      $("assetNote").style.color="#ff9999";
+      $("toast").textContent="SPRITE LOAD ERROR";
+      return;
+    }
+
+    $("assetNote").textContent="All sprites loaded.";
+    startFight();
+  });
+})();
+</script>
+</body>
+</html>
