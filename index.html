@@ -81,7 +81,6 @@
     pointer-events:none; white-space:nowrap;
   }
 
-  /* Fixed to the viewport, outside the arena, so it cannot be clipped. */
   #resultOverlay {
     display:none; position:fixed; inset:0; z-index:1000;
     align-items:center; justify-content:center; overflow-y:auto;
@@ -291,16 +290,23 @@
     {name:"Neil",face:"👨🏻",special:"Blue Steel",fx:"✨"}
   ];
 
+  /*
+    nativeFacing:
+      -1 = emoji is drawn facing left by default
+       1 = emoji is drawn facing right by default
+       0 = mostly front-facing; don't mirror it
+    Emoji art can vary between devices, so these values are easy to adjust.
+  */
   const animals = [
-    {name:"Llama",icon:"🦙",stage:"High Andes",sky:"#e98770",ground:"#79904a",diff:1,hp:80,speed:1.0,power:7,attack:"SPIT"},
-    {name:"Giant Tortoise",icon:"🐢",stage:"Galápagos Coast",sky:"#54b9d5",ground:"#bd9668",diff:3,hp:145,speed:.62,power:13,attack:"SHELL BASH"},
-    {name:"Donkey",icon:"🫏",stage:"Sunny Farm",sky:"#70c9ff",ground:"#7aa64d",diff:2,hp:100,speed:1.0,power:9,attack:"STUBBORN KICK"},
-    {name:"Domestic Pig",icon:"🐷",stage:"Muddy Farm",sky:"#86cbff",ground:"#9b704a",diff:2,hp:108,speed:1.1,power:10,attack:"PIG CHARGE"},
-    {name:"Dairy Cow",icon:"🐄",stage:"Pasture",sky:"#82c9ff",ground:"#70a746",diff:3,hp:135,speed:.95,power:12,attack:"COW RUSH"},
-    {name:"Emperor Penguin",icon:"🐧",stage:"Antarctic Ice",sky:"#9adff0",ground:"#d9f2f6",diff:2,hp:105,speed:1.05,power:9,attack:"BELLY SLIDE"},
-    {name:"Sheep",icon:"🐑",stage:"Green Hills",sky:"#7ac8ff",ground:"#78a64d",diff:1,hp:82,speed:1.12,power:8,attack:"WOOLLY HEADBUTT"},
-    {name:"Ostrich",icon:"🦤",stage:"Savannah",sky:"#f2bd70",ground:"#bd9655",diff:3,hp:122,speed:1.42,power:11,attack:"RAPID KICK"},
-    {name:"Horse",icon:"🐎",stage:"Ranch",sky:"#73bfff",ground:"#78a34a",diff:4,hp:150,speed:1.5,power:14,attack:"THUNDERING CHARGE"}
+    {name:"Llama",icon:"🦙",nativeFacing:-1,stage:"High Andes",sky:"#e98770",ground:"#79904a",diff:1,hp:80,speed:1.0,power:7,attack:"SPIT"},
+    {name:"Giant Tortoise",icon:"🐢",nativeFacing:-1,stage:"Galápagos Coast",sky:"#54b9d5",ground:"#bd9668",diff:3,hp:145,speed:.62,power:13,attack:"SHELL BASH"},
+    {name:"Donkey",icon:"🫏",nativeFacing:-1,stage:"Sunny Farm",sky:"#70c9ff",ground:"#7aa64d",diff:2,hp:100,speed:1.0,power:9,attack:"STUBBORN KICK"},
+    {name:"Domestic Pig",icon:"🐷",nativeFacing:0,stage:"Muddy Farm",sky:"#86cbff",ground:"#9b704a",diff:2,hp:108,speed:1.1,power:10,attack:"PIG CHARGE"},
+    {name:"Dairy Cow",icon:"🐄",nativeFacing:0,stage:"Pasture",sky:"#82c9ff",ground:"#70a746",diff:3,hp:135,speed:.95,power:12,attack:"COW RUSH"},
+    {name:"Emperor Penguin",icon:"🐧",nativeFacing:0,stage:"Antarctic Ice",sky:"#9adff0",ground:"#d9f2f6",diff:2,hp:105,speed:1.05,power:9,attack:"BELLY SLIDE"},
+    {name:"Sheep",icon:"🐑",nativeFacing:-1,stage:"Green Hills",sky:"#7ac8ff",ground:"#78a64d",diff:1,hp:82,speed:1.12,power:8,attack:"WOOLLY HEADBUTT"},
+    {name:"Ostrich",icon:"🦤",nativeFacing:-1,stage:"Savannah",sky:"#f2bd70",ground:"#bd9655",diff:3,hp:122,speed:1.42,power:11,attack:"RAPID KICK"},
+    {name:"Horse",icon:"🐎",nativeFacing:-1,stage:"Ranch",sky:"#73bfff",ground:"#78a34a",diff:4,hp:150,speed:1.5,power:14,attack:"THUNDERING CHARGE"}
   ];
 
   const $ = id => document.getElementById(id);
@@ -452,9 +458,17 @@
       },
       e:{
         x:710,z:.48,hp:a.hp,max:a.hp,
-        face:-1,hitFlash:0,
-        mode:"chase",modeTime:0,attackCd:1.1,
-        chargeHit:false,chargeDirection:-1
+        facing:-1,
+        hitFlash:0,
+        mode:"chase",
+        modeTime:0,
+        attackCd:1.1,
+        chargeHit:false,
+        chargeDirection:-1,
+        comboHits:0,
+        comboTimer:0,
+        attackDodgeCd:0,
+        escapeDirection:1
       }
     };
 
@@ -513,20 +527,50 @@
     draw();
   }
 
+  function triggerAnimalEscape() {
+    const e = game.e;
+    const p = game.p;
+
+    e.mode = "hitStun";
+    e.modeTime = .20;
+    e.escapeDirection = e.x >= p.x ? 1 : -1;
+    e.escapeLane = e.z < .57 ? .90 : .27;
+    e.comboHits = 0;
+    e.comboTimer = 0;
+    announce("THE ANIMAL BREAKS AWAY!",.8);
+  }
+
   function hitEnemy(damage,_stun) {
     if (!game || game.ended) return;
 
     const e = game.e;
-    e.hp = Math.max(0,e.hp-damage);
 
-    // Feedback only: hits never pause the animal's AI or attack pattern.
-    e.hitFlash = 0.14;
+    // Escaping animals briefly avoid attacks while they create distance.
+    if (e.mode==="escape" || e.mode==="recover") {
+      pop("MISSED!",e.x,worldY(e.z)-78,"#cde7ff");
+      return;
+    }
+
+    e.hp = Math.max(0,e.hp-damage);
+    e.hitFlash = .14;
+
+    // Build a short combo counter. Tougher animals escape after fewer hits.
+    e.comboTimer = 1.8;
+    e.comboHits++;
+    const hitsBeforeEscape = Math.max(2,5-game.a.diff);
 
     game.special = clamp(game.special+24,0,100);
     shake = 4;
     pop("BONK!",e.x,worldY(e.z)-78,"#fff");
 
-    if (e.hp<=0) finish(true);
+    if (e.hp<=0) {
+      finish(true);
+      return;
+    }
+
+    if (e.comboHits>=hitsBeforeEscape && e.mode!=="charge") {
+      triggerAnimalEscape();
+    }
   }
 
   function hitPlayer(damage) {
@@ -618,10 +662,9 @@
   function beginRetreat() {
     const e = game.e;
     e.mode = "retreat";
-    e.modeTime = .82;
-    e.chargeHit = false;
-    e.face = e.x>=game.p.x ? 1 : -1;
-    announce("IT'S BACKING OFF!",.9);
+    e.modeTime = .78;
+    e.facing = e.x>=game.p.x ? 1 : -1;
+    announce("IT'S BACKING OFF!",.85);
   }
 
   function beginChargeWindup() {
@@ -629,7 +672,7 @@
     e.mode = "chargeWindup";
     e.modeTime = Math.max(.62,1.05-game.a.diff*.085);
     e.chargeDirection = game.p.x<e.x ? -1 : 1;
-    e.face = e.chargeDirection;
+    e.facing = e.chargeDirection;
     e.chargeHit = false;
     announce("CHARGE INCOMING — DODGE!",e.modeTime);
   }
@@ -640,7 +683,7 @@
     e.modeTime = .72;
     e.chargeHit = false;
     e.chargeDirection = game.p.x<e.x ? -1 : 1;
-    e.face = e.chargeDirection;
+    e.facing = e.chargeDirection;
     announce("CHARGE!",.55);
   }
 
@@ -664,27 +707,59 @@
     }
   }
 
+  function dodgePlayerAttack() {
+    const e = game.e;
+    const p = game.p;
+    const attack = p.attack;
+
+    if (!attack || attack.hit || e.attackDodgeCd>0) return false;
+    if (e.mode!=="chase" || Math.abs(p.x-e.x)>205) return false;
+
+    // Harder animals are more likely to read and evade an incoming attack.
+    const chance = .10 + game.a.diff*.10;
+    if (Math.random()>chance) return false;
+
+    e.mode = "escape";
+    e.modeTime = .55 + game.a.diff*.08;
+    e.escapeDirection = e.x>=p.x ? 1 : -1;
+    e.escapeLane = e.z<.57 ? .90 : .27;
+    e.attackDodgeCd = 2.2 - game.a.diff*.18;
+    e.comboHits = 0;
+    e.comboTimer = 0;
+
+    // Make the incoming attack miss if its hit frame occurs during the dodge.
+    attack.hit = true;
+    pop("DODGED!",e.x,worldY(e.z)-90,"#ffe23d");
+    announce(`${game.a.name.toUpperCase()} DODGES!`,.65);
+    return true;
+  }
+
   function updateEnemy(dt) {
     const e = game.e;
     const p = game.p;
     const a = game.a;
 
-    // Hit flash is cosmetic only. Do not return here: the animal AI keeps running.
-    if (e.hitFlash>0) {
-      e.hitFlash = Math.max(0,e.hitFlash-dt);
+    if (e.hitFlash>0) e.hitFlash=Math.max(0,e.hitFlash-dt);
+    if (e.attackDodgeCd>0) e.attackDodgeCd-=dt;
+    if (e.comboTimer>0) {
+      e.comboTimer-=dt;
+      if (e.comboTimer<=0) e.comboHits=0;
     }
 
     if (e.mode==="chase") {
+      // Sometimes evade an attack instead of absorbing it.
+      if (dodgePlayerAttack()) return;
+
       const dx = p.x-e.x;
       const dz = p.z-e.z;
-      e.face = dx<0 ? -1 : 1;
+      e.facing = dx<0 ? -1 : 1;
 
-      if (Math.abs(dx)>118) e.x += e.face*a.speed*88*dt;
+      if (Math.abs(dx)>118) e.x += e.facing*a.speed*88*dt;
       if (Math.abs(dz)>.08) e.z += Math.sign(dz)*.32*dt;
 
-      e.x = clamp(e.x,60,900);
-      e.z = clamp(e.z,.22,.94);
-      e.attackCd -= dt;
+      e.x=clamp(e.x,60,900);
+      e.z=clamp(e.z,.22,.94);
+      e.attackCd-=dt;
 
       if (e.attackCd<=0 && Math.abs(dx)<205 && Math.abs(dz)<.27) {
         beginSwipe();
@@ -697,67 +772,101 @@
       return;
     }
 
+    if (e.mode==="hitStun") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="escape";
+        e.modeTime=.85+game.a.diff*.10;
+        announce("THE ANIMAL RUNS!",.7);
+      }
+      return;
+    }
+
+    if (e.mode==="escape") {
+      e.modeTime-=dt;
+
+      // Run away and switch lane, creating a real opening to pursue.
+      e.x+=e.escapeDirection*(210+a.diff*34)*dt;
+      e.z+=(e.escapeLane-e.z)*Math.min(1,2.8*dt);
+      e.x=clamp(e.x,45,915);
+      e.facing=game.p.x<e.x?-1:1;
+
+      if (e.modeTime<=0) {
+        e.mode="recover";
+        e.modeTime=.65;
+      }
+      return;
+    }
+
+    if (e.mode==="recover") {
+      e.modeTime-=dt;
+      if (e.modeTime<=0) {
+        e.mode="chase";
+        e.attackCd=.55;
+      }
+      return;
+    }
+
     if (e.mode==="swipeWindup") {
-      e.modeTime -= dt;
+      e.modeTime-=dt;
       if (e.modeTime<=0) {
         resolveSwipe();
         if (!game.ended) {
-          e.mode = "swipeRecovery";
-          e.modeTime = .48;
+          e.mode="swipeRecovery";
+          e.modeTime=.48;
         }
       }
       return;
     }
 
     if (e.mode==="swipeRecovery") {
-      e.modeTime -= dt;
+      e.modeTime-=dt;
       if (e.modeTime<=0) {
-        e.mode = "chase";
-        e.attackCd = Math.max(.65,1.35-a.diff*.1);
+        e.mode="chase";
+        e.attackCd=Math.max(.65,1.35-a.diff*.1);
         game.swipesSinceCharge++;
       }
       return;
     }
 
     if (e.mode==="retreat") {
-      e.modeTime -= dt;
-      e.x += e.face*a.speed*105*dt;
-      e.x = clamp(e.x,55,905);
-
+      e.modeTime-=dt;
+      e.x+=e.facing*a.speed*105*dt;
+      e.x=clamp(e.x,55,905);
       if (e.modeTime<=0) beginChargeWindup();
       return;
     }
 
     if (e.mode==="chargeWindup") {
-      e.modeTime -= dt;
+      e.modeTime-=dt;
       if (e.modeTime<=0) beginCharge();
       return;
     }
 
     if (e.mode==="charge") {
-      const oldX = e.x;
-      const dashSpeed = 750+a.diff*65;
-      e.x = clamp(e.x+e.chargeDirection*dashSpeed*dt,40,920);
+      const oldX=e.x;
+      const dashSpeed=750+a.diff*65;
+      e.x=clamp(e.x+e.chargeDirection*dashSpeed*dt,40,920);
       resolveChargeCrossing(oldX,e.x);
 
       if (!game || game.ended) return;
 
-      e.modeTime -= dt;
-      const reachedEdge = e.x<=45 || e.x>=915;
+      e.modeTime-=dt;
+      const reachedEdge=e.x<=45 || e.x>=915;
 
       if (e.modeTime<=0 || reachedEdge) {
-        e.mode = "chargeRecovery";
-        e.modeTime = .85;
+        e.mode="chargeRecovery";
+        e.modeTime=.85;
       }
       return;
     }
 
     if (e.mode==="chargeRecovery") {
-      e.modeTime -= dt;
+      e.modeTime-=dt;
       if (e.modeTime<=0) {
-        e.mode = "chase";
-        e.attackCd = .8;
-        game.swipesSinceCharge = 0;
+        e.mode="chase";
+        e.attackCd=.8;
+        game.swipesSinceCharge=0;
       }
     }
   }
@@ -765,102 +874,98 @@
   function update(dt) {
     if (!game || game.ended) return;
 
-    const p = game.p;
-    game.time -= dt;
+    const p=game.p;
+    game.time-=dt;
 
     if (game.time<=0) {
-      game.time = 0;
+      game.time=0;
       finish(p.hp/p.max>=game.e.hp/game.e.max);
       return;
     }
 
-    if (p.attackCd>0) p.attackCd -= dt;
-    if (p.stun>0) p.stun -= dt;
+    if (p.attackCd>0) p.attackCd-=dt;
+    if (p.stun>0) p.stun-=dt;
 
-    const dx = clamp(joy.x+(keys.right?1:0)-(keys.left?1:0),-1,1);
-    const dz = clamp(joy.y+(keys.down?1:0)-(keys.up?1:0),-1,1);
+    const dx=clamp(joy.x+(keys.right?1:0)-(keys.left?1:0),-1,1);
+    const dz=clamp(joy.y+(keys.down?1:0)-(keys.up?1:0),-1,1);
 
     if (p.stun<=0) {
-      p.x = clamp(p.x+dx*285*dt,48,912);
-      p.z = clamp(p.z+dz*.72*dt,.22,.94);
+      p.x=clamp(p.x+dx*285*dt,48,912);
+      p.z=clamp(p.z+dz*.72*dt,.22,.94);
     }
 
     if (p.jumpY<0) {
-      p.vy += 1450*dt;
-      p.jumpY += p.vy*dt;
-
+      p.vy+=1450*dt;
+      p.jumpY+=p.vy*dt;
       if (p.jumpY>=0) {
-        p.jumpY = 0;
-        p.vy = 0;
+        p.jumpY=0;
+        p.vy=0;
       }
     }
 
-    p.face = game.e.x>=p.x ? 1 : -1;
+    p.face=game.e.x>=p.x ? 1 : -1;
 
     if (p.attack) {
-      p.attack.time += dt;
-
+      p.attack.time+=dt;
       if (!p.attack.hit && p.attack.time>=.16) {
-        p.attack.hit = true;
+        p.attack.hit=true;
         resolvePlayerAttack();
       }
-
       if (game && !game.ended && p.attack && p.attack.time>=.39) {
-        p.attack = null;
+        p.attack=null;
       }
     }
 
     if (!game || game.ended) return;
-
     updateEnemy(dt);
     if (!game || game.ended) return;
 
     if (game.toastTime>0) {
-      game.toastTime -= dt;
+      game.toastTime-=dt;
       if (game.toastTime<=0) $("toast").textContent="";
     }
 
-    floating.forEach(item => {
-      item.y -= 34*dt;
-      item.life -= dt;
+    floating.forEach(item=>{
+      item.y-=34*dt;
+      item.life-=dt;
     });
-    floating = floating.filter(item => item.life>0);
+    floating=floating.filter(item=>item.life>0);
+    shake=Math.max(0,shake-34*dt);
 
-    shake = Math.max(0,shake-34*dt);
-
-    $("playerHealth").style.width = (p.hp/p.max*100)+"%";
-    $("enemyHealth").style.width = (game.e.hp/game.e.max*100)+"%";
-    $("timer").textContent = Math.ceil(game.time);
-    $("chargeFill").style.width = game.special+"%";
+    $("playerHealth").style.width=(p.hp/p.max*100)+"%";
+    $("enemyHealth").style.width=(game.e.hp/game.e.max*100)+"%";
+    $("timer").textContent=Math.ceil(game.time);
+    $("chargeFill").style.width=game.special+"%";
     $("specialBtn").classList.toggle("ready",game.special>=100);
   }
 
+  // Keep all movement lanes on the foreground floor.
   function worldY(z) {
     return 424+(z-.22)*105;
   }
 
   function drawBackground() {
-    const a = game.a;
-    const grad = ctx.createLinearGradient(0,0,0,540);
+    const a=game.a;
+    const grad=ctx.createLinearGradient(0,0,0,540);
     grad.addColorStop(0,a.sky);
     grad.addColorStop(.67,"#f1d797");
     grad.addColorStop(1,a.ground);
-    ctx.fillStyle = grad;
+    ctx.fillStyle=grad;
     ctx.fillRect(0,0,960,540);
 
-    ctx.fillStyle = "#ffe996";
+    ctx.fillStyle="#ffe996";
     ctx.beginPath();
     ctx.arc(765,115,54,0,Math.PI*2);
     ctx.fill();
 
-    ctx.fillStyle = "#4d6280";
+    ctx.fillStyle="#4d6280";
     ctx.beginPath();
     ctx.moveTo(0,340); ctx.lineTo(145,140); ctx.lineTo(290,340);
     ctx.lineTo(470,175); ctx.lineTo(650,340); ctx.lineTo(815,155);
     ctx.lineTo(960,335); ctx.lineTo(960,435); ctx.lineTo(0,435);
     ctx.fill();
 
-    ctx.fillStyle = "#8297a0";
+    ctx.fillStyle="#8297a0";
     ctx.beginPath();
     ctx.moveTo(85,330); ctx.lineTo(145,140); ctx.lineTo(215,330);
     ctx.lineTo(470,175); ctx.lineTo(545,330); ctx.lineTo(815,155);
@@ -868,152 +973,148 @@
     ctx.fill();
 
     for (let i=0;i<14;i++) {
-      const x = i*78+15;
-      const y = 325+(i%3)*13;
-      ctx.fillStyle = i%2 ? "#27553e" : "#356947";
+      const x=i*78+15;
+      const y=325+(i%3)*13;
+      ctx.fillStyle=i%2 ? "#27553e" : "#356947";
       ctx.fillRect(x,y,11,94);
       ctx.fillRect(x-15,y+10,41,18);
       ctx.fillRect(x-9,y-8,29,20);
     }
 
-    ctx.fillStyle = a.ground;
+    ctx.fillStyle=a.ground;
     ctx.fillRect(0,405,960,135);
 
-    ctx.strokeStyle = "#ffffff3b";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle="#ffffff3b";
+    ctx.lineWidth=2;
     ctx.setLineDash([8,10]);
-
     ctx.beginPath();
     ctx.moveTo(0,worldY(.34)+5);
     ctx.lineTo(960,worldY(.34)+5);
     ctx.stroke();
-
     ctx.beginPath();
     ctx.moveTo(0,worldY(.68)+5);
     ctx.lineTo(960,worldY(.68)+5);
     ctx.stroke();
-
     ctx.setLineDash([]);
 
     for (let i=0;i<100;i++) {
-      ctx.fillStyle = i%2 ? "#e7cd79" : "#466542";
+      ctx.fillStyle=i%2 ? "#e7cd79" : "#466542";
       ctx.fillRect((i*97)%960,432+((i*41)%87),3+(i%4),2);
     }
 
-    ctx.fillStyle = "#293243";
+    ctx.fillStyle="#293243";
     ctx.fillRect(0,520,960,20);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 14px monospace";
-    ctx.textAlign = "center";
+    ctx.fillStyle="#fff";
+    ctx.font="bold 14px monospace";
+    ctx.textAlign="center";
     ctx.fillText(a.stage.toUpperCase(),480,510);
   }
 
   function drawHuman(p) {
-    const base = worldY(p.z);
-    const scale = .72+p.z*.42;
-    const jumpOffset = p.jumpY||0;
+    const base=worldY(p.z);
+    const scale=.72+p.z*.42;
+    const jumpOffset=p.jumpY||0;
 
     ctx.save();
     ctx.translate(p.x,base+jumpOffset);
     ctx.scale(p.face*scale,scale);
 
-    const bob = Math.sin(performance.now()/115)*2;
-
-    ctx.fillStyle = "#10101855";
+    const bob=Math.sin(performance.now()/115)*2;
+    ctx.fillStyle="#10101855";
     ctx.beginPath();
     ctx.ellipse(0,7,39,8,0,0,Math.PI*2);
     ctx.fill();
 
-    ctx.strokeStyle = "#17243a";
-    ctx.lineWidth = 12;
-    ctx.lineCap = "round";
+    ctx.strokeStyle="#17243a";
+    ctx.lineWidth=12;
+    ctx.lineCap="round";
     ctx.beginPath();
     ctx.moveTo(-8,-31); ctx.lineTo(-16,-5); ctx.lineTo(-27,0);
     ctx.moveTo(8,-31); ctx.lineTo(17,-5); ctx.lineTo(28,0);
     ctx.stroke();
 
-    ctx.fillStyle = "#f0eee5";
+    ctx.fillStyle="#f0eee5";
     ctx.beginPath();
     ctx.roundRect(-23,-77+bob,46,51,8);
     ctx.fill();
 
-    ctx.fillStyle = "#2366bd";
+    ctx.fillStyle="#2366bd";
     ctx.fillRect(-3,-75+bob,7,45);
 
-    ctx.strokeStyle = "#e7b18a";
-    ctx.lineWidth = 10;
+    ctx.strokeStyle="#e7b18a";
+    ctx.lineWidth=10;
     ctx.beginPath();
     ctx.moveTo(-20,-67+bob); ctx.lineTo(-33,-51); ctx.lineTo(-29,-41);
     ctx.moveTo(20,-67+bob); ctx.lineTo(34,-52); ctx.lineTo(30,-42);
     ctx.stroke();
 
-    ctx.fillStyle = "#d83348";
+    ctx.fillStyle="#d83348";
     ctx.beginPath();
     ctx.arc(-29,-41,8,0,7);
     ctx.arc(30,-42,8,0,7);
     ctx.fill();
 
-    ctx.fillStyle = "#e7b58e";
+    ctx.fillStyle="#e7b58e";
     ctx.beginPath();
     ctx.arc(0,-91+bob,17,0,7);
     ctx.fill();
 
-    ctx.font = "23px serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.font="23px serif";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
     ctx.fillText(game.f.face,0,-94+bob);
 
     if (p.attack) {
-      ctx.font = "bold 30px monospace";
-      ctx.fillStyle = p.attack.special ? "#ffe23d" : "#fff";
+      ctx.font="bold 30px monospace";
+      ctx.fillStyle=p.attack.special ? "#ffe23d" : "#fff";
       ctx.fillText(p.attack.special ? game.f.fx : "✦",48,-72);
     }
-
     ctx.restore();
   }
 
   function drawAnimal(e) {
-    const base = worldY(e.z);
-    const scale = .76+e.z*.39;
+    const a=game.a;
+    const base=worldY(e.z);
+    const scale=.76+e.z*.39;
+
+    /*
+      Work out whether to mirror this particular emoji.
+      Facing is -1 for left and +1 for right. nativeFacing is set per animal.
+    */
+    let flip=1;
+    if (a.nativeFacing!==0 && e.facing!==a.nativeFacing) flip=-1;
 
     ctx.save();
     ctx.translate(e.x,base);
+    ctx.scale(flip*scale,scale);
 
-    /*
-      The animal emoji's unflipped art faces left.
-      Invert the old facing multiplier so an animal to the right
-      faces left toward the player, and vice versa.
-    */
-    ctx.scale(-e.face*scale,scale);
-
-    ctx.fillStyle = "#10101855";
+    ctx.fillStyle="#10101855";
     ctx.beginPath();
     ctx.ellipse(0,7,53,9,0,0,Math.PI*2);
     ctx.fill();
 
-    const size = game.a.diff>=3 ? 88 : 78;
-    ctx.font = `${size}px serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(game.a.icon,0,-1);
+    const size=a.diff>=3 ? 88 : 78;
+    ctx.font=`${size}px serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="bottom";
+    ctx.fillText(a.icon,0,-1);
 
     if (e.mode==="swipeWindup") {
-      ctx.font = "bold 23px monospace";
-      ctx.fillStyle = "#ff3d4f";
+      ctx.font="bold 23px monospace";
+      ctx.fillStyle="#ff3d4f";
       ctx.fillText("!",0,-94);
     }
 
     if (e.mode==="chargeWindup") {
-      ctx.font = "bold 18px monospace";
-      ctx.fillStyle = "#ff263f";
+      ctx.font="bold 18px monospace";
+      ctx.fillStyle="#ff263f";
       ctx.fillText("⚡ CHARGING!",0,-106);
-      ctx.fillStyle = "#ff3434";
+      ctx.fillStyle="#ff3434";
       ctx.fillRect(-38,-100,76,5);
     }
 
-    // Hit feedback is visual only and never interrupts animal behaviour.
     if (e.hitFlash>0) {
-      ctx.font = "22px serif";
+      ctx.font="22px serif";
       ctx.fillText("⭐",0,-108);
     }
 
@@ -1024,14 +1125,13 @@
     if (!game) return;
 
     ctx.save();
-
     if (shake>0 && !game.ended) {
       ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
     }
 
     drawBackground();
 
-    const actors = [
+    const actors=[
       {kind:"player",z:game.p.z},
       {kind:"animal",z:game.e.z}
     ].sort((a,b)=>a.z-b.z);
@@ -1041,17 +1141,17 @@
       else drawAnimal(game.e);
     }
 
-    ctx.strokeStyle = "#10294c";
-    ctx.lineWidth = 5;
+    ctx.strokeStyle="#10294c";
+    ctx.lineWidth=5;
     ctx.strokeRect(4,4,952,532);
 
-    floating.forEach(item => {
-      ctx.globalAlpha = clamp(item.life/.25,0,1);
-      ctx.fillStyle = item.color;
-      ctx.font = "bold 21px monospace";
-      ctx.textAlign = "center";
+    floating.forEach(item=>{
+      ctx.globalAlpha=clamp(item.life/.25,0,1);
+      ctx.fillStyle=item.color;
+      ctx.font="bold 21px monospace";
+      ctx.textAlign="center";
       ctx.fillText(item.text,item.x,item.y);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha=1;
     });
 
     ctx.restore();
@@ -1059,105 +1159,95 @@
 
   function loop(now) {
     if (!game || game.ended) return;
-
-    const dt = Math.min(.035,(now-lastTime)/1000||0);
-    lastTime = now;
+    const dt=Math.min(.035,(now-lastTime)/1000||0);
+    lastTime=now;
     update(dt);
     draw();
-
     if (game && !game.ended) requestAnimationFrame(loop);
   }
 
-  // Virtual joystick.
-  const stick = $("stick");
-  const nub = $("stickNub");
-  let stickPointer = null;
+  const stick=$("stick");
+  const nub=$("stickNub");
+  let stickPointer=null;
 
   function moveStick(event) {
-    const rect = stick.getBoundingClientRect();
-    const cx = rect.left+rect.width/2;
-    const cy = rect.top+rect.height/2;
-    let x = (event.clientX-cx)/(rect.width*.34);
-    let y = (event.clientY-cy)/(rect.height*.34);
-    const magnitude = Math.hypot(x,y);
+    const rect=stick.getBoundingClientRect();
+    const cx=rect.left+rect.width/2;
+    const cy=rect.top+rect.height/2;
+    let x=(event.clientX-cx)/(rect.width*.34);
+    let y=(event.clientY-cy)/(rect.height*.34);
+    const magnitude=Math.hypot(x,y);
 
     if (magnitude>1) {
-      x /= magnitude;
-      y /= magnitude;
+      x/=magnitude;
+      y/=magnitude;
     }
-
     if (Math.abs(x)<.15) x=0;
     if (Math.abs(y)<.17) y=0;
 
-    joy.x = x;
-    joy.y = y;
-    nub.style.left = (50+x*33)+"%";
-    nub.style.top = (50+y*33)+"%";
+    joy.x=x;
+    joy.y=y;
+    nub.style.left=(50+x*33)+"%";
+    nub.style.top=(50+y*33)+"%";
   }
 
   function resetStick() {
-    stickPointer = null;
-    joy.x = 0;
-    joy.y = 0;
-    nub.style.left = "50%";
-    nub.style.top = "50%";
+    stickPointer=null;
+    joy.x=0;
+    joy.y=0;
+    nub.style.left="50%";
+    nub.style.top="50%";
   }
 
-  stick.addEventListener("pointerdown",event => {
+  stick.addEventListener("pointerdown",event=>{
     event.preventDefault();
-    stickPointer = event.pointerId;
+    stickPointer=event.pointerId;
     stick.setPointerCapture(event.pointerId);
     moveStick(event);
   });
-
-  stick.addEventListener("pointermove",event => {
+  stick.addEventListener("pointermove",event=>{
     if (event.pointerId===stickPointer) moveStick(event);
   });
-
-  ["pointerup","pointercancel","lostpointercapture"].forEach(type => {
+  ["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
     stick.addEventListener(type,resetStick);
   });
 
   function bindButton(id,action) {
-    const button = $(id);
-    button.addEventListener("pointerdown",event => {
+    const button=$(id);
+    button.addEventListener("pointerdown",event=>{
       event.preventDefault();
       button.classList.add("pressed");
       action();
     });
-    ["pointerup","pointercancel","pointerleave"].forEach(type => {
-      button.addEventListener(type,() => button.classList.remove("pressed"));
+    ["pointerup","pointercancel","pointerleave"].forEach(type=>{
+      button.addEventListener(type,()=>button.classList.remove("pressed"));
     });
   }
 
   bindButton("jumpBtn",jump);
-  bindButton("attackBtn",() => startPlayerAttack(false));
-  bindButton("specialBtn",() => startPlayerAttack(true));
+  bindButton("attackBtn",()=>startPlayerAttack(false));
+  bindButton("specialBtn",()=>startPlayerAttack(true));
 
-  window.addEventListener("keydown",event => {
-    const key = event.key.toLowerCase();
-
+  window.addEventListener("keydown",event=>{
+    const key=event.key.toLowerCase();
     if (["arrowleft","arrowright","arrowup","arrowdown"," "].includes(key)) {
       event.preventDefault();
     }
-
-    if (key==="a" || key==="arrowleft") keys.left=true;
-    if (key==="d" || key==="arrowright") keys.right=true;
-    if (key==="w" || key==="arrowup") keys.up=true;
-    if (key==="s" || key==="arrowdown") keys.down=true;
-
-    if (key===" " && !event.repeat) jump();
-    if (key==="j" && !event.repeat) startPlayerAttack(false);
-    if (key==="k" && !event.repeat) startPlayerAttack(true);
+    if (key==="a"||key==="arrowleft") keys.left=true;
+    if (key==="d"||key==="arrowright") keys.right=true;
+    if (key==="w"||key==="arrowup") keys.up=true;
+    if (key==="s"||key==="arrowdown") keys.down=true;
+    if (key===" "&&!event.repeat) jump();
+    if (key==="j"&&!event.repeat) startPlayerAttack(false);
+    if (key==="k"&&!event.repeat) startPlayerAttack(true);
   },{passive:false});
 
-  window.addEventListener("keyup",event => {
-    const key = event.key.toLowerCase();
-
-    if (key==="a" || key==="arrowleft") keys.left=false;
-    if (key==="d" || key==="arrowright") keys.right=false;
-    if (key==="w" || key==="arrowup") keys.up=false;
-    if (key==="s" || key==="arrowdown") keys.down=false;
+  window.addEventListener("keyup",event=>{
+    const key=event.key.toLowerCase();
+    if (key==="a"||key==="arrowleft") keys.left=false;
+    if (key==="d"||key==="arrowright") keys.right=false;
+    if (key==="w"||key==="arrowup") keys.up=false;
+    if (key==="s"||key==="arrowdown") keys.down=false;
   });
 })();
 </script>
