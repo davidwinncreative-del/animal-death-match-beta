@@ -7,7 +7,7 @@
   :root { color-scheme:dark; --cyan:#37d7ff; --gold:#ffe247; }
   * { box-sizing:border-box; }
 
-  html, body {
+  html,body {
     margin:0;
     min-height:100%;
     background:#050713;
@@ -55,9 +55,10 @@
     -webkit-user-select:none;
   }
 
+  /* Canvas and panel have matching ratios to prevent distortion. */
   .screen {
     width:100%;
-    aspect-ratio:16 / 15;
+    aspect-ratio:32 / 35;
     overflow:hidden;
     border:2px solid var(--cyan);
     border-radius:12px;
@@ -118,11 +119,6 @@
     header button { padding:7px 8px; font-size:12px; }
     .startRow { padding-top:8px; }
   }
-
-  @media (orientation:landscape) and (max-height:520px) {
-    .wrap { width:min(100%,900px); }
-    .screen { aspect-ratio:16 / 10; }
-  }
 </style>
 </head>
 <body>
@@ -133,7 +129,8 @@
   </header>
 
   <div id="screen" class="screen" aria-label="Animal Death Match intro">
-    <canvas id="art" width="960" height="900"></canvas>
+    <!-- 960 × 1050 canvas: 650px art area + 400px dialogue area -->
+    <canvas id="art" width="960" height="1050"></canvas>
   </div>
 
   <div id="startRow" class="startRow">
@@ -147,26 +144,24 @@
 
 <script>
 (() => {
-  const canvas = document.getElementById("art");
-  const ctx = canvas.getContext("2d");
-  const screen = document.getElementById("screen");
-  const startButton = document.getElementById("startButton");
-  const startRow = document.getElementById("startRow");
-  const skipButton = document.getElementById("skip");
-  const tapHint = document.getElementById("tapHint");
+  const canvas=document.getElementById("art");
+  const ctx=canvas.getContext("2d");
+  const screen=document.getElementById("screen");
+  const startButton=document.getElementById("startButton");
+  const startRow=document.getElementById("startRow");
+  const skipButton=document.getElementById("skip");
+  const tapHint=document.getElementById("tapHint");
 
-  const W = canvas.width;
-  const H = canvas.height;
+  const W=canvas.width;
+  const H=canvas.height;
 
-  // Existing backdrop drawings remain at their original, undistorted size.
-  const CURRENT_ART_BOTTOM = 390;
+  // Allocate 150 more pixels to future scene artwork.
+  const CURRENT_ART_BOTTOM=390;
+  const IMAGE_BOTTOM=650;
+  const DIALOG_TOP=650;
+  const TYPE_SPEED_MS=18;
 
-  // Reserve a taller illustration area for future artwork.
-  const IMAGE_BOTTOM = 500;
-  const DIALOG_TOP = 500;
-  const TYPE_SPEED_MS = 18;
-
-  const lines = [
+  const lines=[
     {scene:"bar",shot:"wide",speaker:"NARRATOR",text:"We open on a rare gathering of the Sharty Burtos — enjoying a few beers and pizza at Rascals Brewery."},
     {scene:"bar",shot:"wide",speaker:"NARRATOR",text:"All is going well until…"},
     {scene:"bar",shot:"close",speaker:"CALLUM",text:"I’m telling ya — I’d just need to tip it!"},
@@ -238,7 +233,7 @@
     {scene:"title",shot:"title",speaker:"",text:"ANIMAL DEATH MATCH"}
   ];
 
-  const people = {
+  const people={
     ALAN:{hair:"#38251e",shirt:"#73247b",skin:"#dca47e"},
     RICK:{hair:"#36251d",shirt:"#233b60",skin:"#dca47e"},
     DAN:{hair:"#c98b36",shirt:"#27333a",skin:"#e5ad83"},
@@ -270,7 +265,6 @@
 
     for(const word of words) {
       const candidate=row ? row+" "+word : word;
-
       if(ctx.measureText(candidate).width>maxWidth && row) {
         rows.push(row);
         row=word;
@@ -579,7 +573,7 @@
     for(let i=0;i<11;i++) {
       const x=i*105-30;
       ctx.beginPath();
-      ctx.moveTo(W/2,260);
+      ctx.moveTo(W/2,H*.25);
       ctx.lineTo(x,H);
       ctx.lineTo(x+57,H);
       ctx.closePath();
@@ -588,45 +582,45 @@
 
     ctx.fillStyle="#ffe23d";
     ctx.beginPath();
-    ctx.arc(W/2,250,125,0,Math.PI*2);
+    ctx.arc(W/2,H*.24,125,0,Math.PI*2);
     ctx.fill();
 
     ctx.fillStyle="#193851";
-    ctx.fillRect(0,520,W,170);
+    ctx.fillRect(0,H*.58,W,H*.19);
 
     for(let i=0;i<10;i++) {
       const x=i*106+10;
       ctx.fillStyle=i%2?"#326347":"#244d3f";
-      ctx.fillRect(x,460+(i%3)*9,15,100);
-      ctx.fillRect(x-14,475+(i%3)*9,43,15);
-      ctx.fillRect(x-7,455+(i%3)*9,30,20);
+      ctx.fillRect(x,H*.51+(i%3)*9,15,100);
+      ctx.fillRect(x-14,H*.53+(i%3)*9,43,15);
+      ctx.fillRect(x-7,H*.50+(i%3)*9,30,20);
     }
 
-    drawText("ANIMAL",W/2,190,"1000 80px system-ui","#ffd22b","center");
-    drawText("DEATH MATCH",W/2,285,"1000 65px system-ui","#ff493d","center");
-    drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,360,
+    drawText("ANIMAL",W/2,H*.22,"1000 80px system-ui","#ffd22b","center");
+    drawText("DEATH MATCH",W/2,H*.32,"1000 65px system-ui","#ff493d","center");
+    drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,H*.41,
       "bold 18px monospace","#fff","center");
   }
 
   function drawReservedArtStrip(scene) {
-    // Temporary filler reserved for taller future backdrop art.
-    let color="#11182b";
+    // Temporary filler reserves extra height for future scene illustrations.
+    let fill="#11182b";
+    if(scene==="bar") fill="#68412f";
+    if(scene==="dublin") fill="#342d42";
+    if(scene==="sydney") fill="#c2a66c";
+    if(scene==="title") fill="#11162b";
 
-    if(scene==="bar") color="#68412f";
-    if(scene==="dublin") color="#342d42";
-    if(scene==="sydney") color="#c2a66c";
-    if(scene==="title") color="#11162b";
-
-    ctx.fillStyle=color;
-    ctx.fillRect(0,CURRENT_ART_BOTTOM,W,IMAGE_BOTTOM-CURRENT_ART_BOTTOM);
+    ctx.fillStyle=fill;
+    ctx.fillRect(
+      0,
+      CURRENT_ART_BOTTOM,
+      W,
+      IMAGE_BOTTOM-CURRENT_ART_BOTTOM
+    );
   }
 
   function drawScene(line) {
-    /*
-      Current scene drawings use their original proportions and positions.
-      The reserved strip below them is not a scaled copy; it can later be
-      replaced with artwork designed for the full 960 × 500 image area.
-    */
+    // Current artwork is drawn at its original proportions, without scaling.
     if(line.scene==="black") {
       ctx.fillStyle="#03040a";
       ctx.fillRect(0,0,W,IMAGE_BOTTOM);
@@ -705,26 +699,17 @@
     if(titleCard) {
       if(line.scene==="title" && line.text==="ANIMAL DEATH MATCH") {
         const shown=line.text.slice(0,revealedChars);
-
-        drawText(
-          shown,W/2,695,
-          "1000 46px system-ui","#ffbd27","center"
-        );
+        drawText(shown,W/2,845,"1000 46px system-ui","#ffbd27","center");
 
         if(revealedChars===line.text.length) {
           drawText(
             "NINE MEN. NINE BEASTS. ONE WINNER.",
-            W/2,765,
-            "bold 17px monospace","#fff","center"
+            W/2,920,"bold 17px monospace","#fff","center"
           );
         }
       } else {
         const shown=line.text.slice(0,revealedChars);
-
-        drawText(
-          shown,W/2,735,
-          "1000 38px system-ui","#fff","center"
-        );
+        drawText(shown,W/2,885,"1000 38px system-ui","#fff","center");
       }
 
       drawPrompt();
@@ -735,21 +720,15 @@
       !["NARRATOR","EVERYONE"].includes(line.speaker);
 
     if(hasSpeaker) {
-      drawText(
-        line.speaker,38,535,
-        "bold 25px monospace","#ffe247","left"
-      );
+      drawText(line.speaker,38,685,"bold 25px monospace","#ffe247","left");
     }
 
     const visible=line.text.slice(0,revealedChars);
     const rows=wrapText(visible,"bold 40px monospace",880);
-    const startY=hasSpeaker ? 590 : 560;
+    const startY=hasSpeaker ? 740 : 710;
 
     rows.slice(0,3).forEach((row,i)=>{
-      drawText(
-        row,38,startY+i*54,
-        "bold 40px monospace","#fff","left"
-      );
+      drawText(row,38,startY+i*54,"bold 40px monospace","#fff","left");
     });
 
     drawPrompt();
@@ -757,11 +736,9 @@
 
   function drawPrompt() {
     const complete=revealedChars>=currentLine().text.length;
-
     drawText(
       complete ? "TAP TO CONTINUE" : "▼",
-      W-28,H-20,
-      "bold 12px monospace","#ffe247","right"
+      W-28,H-20,"bold 12px monospace","#ffe247","right"
     );
   }
 
@@ -857,7 +834,6 @@
   window.addEventListener("keydown",event=>{
     if(event.key==="Enter" || event.key===" ") {
       event.preventDefault();
-
       if(mode==="splash") startIntro();
       else advance();
     } else if(event.key==="Escape" && mode==="intro") {
