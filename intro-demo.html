@@ -5,124 +5,129 @@
 <title>Animal Death Match — Intro</title>
 <style>
   :root {
-    color-scheme:dark;
-    --cyan:#37d7ff;
-    --gold:#ffe247;
+    color-scheme: dark;
+    --cyan: #37d7ff;
+    --gold: #ffe247;
   }
 
-  * { box-sizing:border-box; }
+  * { box-sizing: border-box; }
 
   html, body {
-    margin:0;
-    min-height:100%;
-    background:#050713;
-    color:#fff;
-    font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+    margin: 0;
+    min-height: 100%;
+    background: #050713;
+    color: #fff;
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
   }
 
   body {
-    padding:10px;
-    -webkit-tap-highlight-color:transparent;
-    overscroll-behavior:none;
+    padding: 10px;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .wrap { width:min(100%,940px); margin:auto; }
+  .wrap { width: min(100%, 940px); margin: auto; }
 
   header {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    margin:0 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 8px;
   }
 
   h1 {
-    margin:0;
-    color:#ffbc28;
-    font-size:clamp(20px,5vw,34px);
-    line-height:1;
-    font-weight:1000;
-    font-style:italic;
-    text-shadow:3px 3px #e72c43;
+    margin: 0;
+    color: #ffbc28;
+    font-size: clamp(20px, 5vw, 34px);
+    line-height: 1;
+    font-weight: 1000;
+    font-style: italic;
+    text-shadow: 3px 3px #e72c43;
   }
 
   button {
-    border:1px solid #91bde9;
-    border-radius:8px;
-    padding:8px 11px;
-    color:#fff;
-    background:#152344;
-    font-weight:800;
-    touch-action:manipulation;
-    cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
-    user-select:none;
-    -webkit-user-select:none;
+    border: 1px solid #91bde9;
+    border-radius: 8px;
+    padding: 8px 11px;
+    color: #fff;
+    background: #152344;
+    font-weight: 800;
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
+  /* Taller canvas viewport: the illustration and dialogue both have room. */
   .screen {
-    position:relative;
-    width:100%;
-    aspect-ratio:4 / 3;
-    overflow:hidden;
-    border:2px solid var(--cyan);
-    border-radius:12px;
-    background:#080d20;
-    box-shadow:0 0 18px #167bca55;
-    touch-action:manipulation;
-    cursor:pointer;
-    -webkit-tap-highlight-color:transparent;
-    -webkit-touch-callout:none;
-    user-select:none;
-    -webkit-user-select:none;
+    width: 100%;
+    aspect-ratio: 16 / 15;
+    overflow: hidden;
+    border: 2px solid var(--cyan);
+    border-radius: 12px;
+    background: #080d20;
+    box-shadow: 0 0 18px #167bca55;
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   canvas {
-    display:block;
-    width:100%;
-    height:100%;
-    image-rendering:pixelated;
-    pointer-events:none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
   }
 
-  #skip { display:none; }
+  .startRow {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 2px;
+  }
 
   #startButton {
-    position:absolute;
-    left:50%;
-    bottom:4%;
-    transform:translateX(-50%);
-    width:min(60%,360px);
-    min-height:50px;
-    border:3px solid #fff2a8;
-    border-radius:12px;
-    color:#21110b;
-    background:linear-gradient(#ffe64a,#ff921c);
-    box-shadow:0 5px 0 #9e3426,0 0 20px #ffdf5088;
-    font-size:clamp(17px,3.6vw,25px);
-    font-weight:1000;
-    letter-spacing:1px;
-    text-shadow:0 1px #fff7;
-    z-index:2;
+    width: min(72%, 330px);
+    min-height: 43px;
+    border: 2px solid #fff2a8;
+    border-radius: 11px;
+    color: #21110b;
+    background: linear-gradient(#ffe64a, #ff921c);
+    box-shadow: 0 4px 0 #9e3426, 0 0 14px #ffdf5066;
+    font-size: clamp(15px, 3vw, 21px);
+    font-weight: 1000;
+    letter-spacing: 1px;
   }
 
   #startButton:active {
-    transform:translate(-50%,2px);
-    box-shadow:0 2px 0 #9e3426;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #9e3426;
   }
+
+  #skip { display: none; }
 
   .tapHint {
-    margin:8px 0 0;
-    color:#a9c5e4;
-    font-size:12px;
-    text-align:center;
+    margin: 8px 0 0;
+    color: #a9c5e4;
+    font-size: 12px;
+    text-align: center;
   }
 
-  @media (max-width:480px) {
-    body { padding:7px; }
-    header h1 { font-size:clamp(18px,5vw,27px); }
-    header button { padding:7px 8px; font-size:12px; }
-    #startButton { min-height:45px; }
+  @media (max-width: 480px) {
+    body { padding: 7px; }
+    header h1 { font-size: clamp(18px, 5vw, 27px); }
+    header button { padding: 7px 8px; font-size: 12px; }
+    .startRow { padding-top: 8px; }
+  }
+
+  @media (orientation: landscape) and (max-height: 520px) {
+    .wrap { width: min(100%, 900px); }
+    .screen { aspect-ratio: 16 / 10; }
   }
 </style>
 </head>
@@ -134,7 +139,10 @@
   </header>
 
   <div id="screen" class="screen" aria-label="Animal Death Match intro">
-    <canvas id="art" width="960" height="720"></canvas>
+    <canvas id="art" width="960" height="900"></canvas>
+  </div>
+
+  <div id="startRow" class="startRow">
     <button id="startButton">▶ START</button>
   </div>
 
@@ -149,13 +157,19 @@
   const ctx = canvas.getContext("2d");
   const screen = document.getElementById("screen");
   const startButton = document.getElementById("startButton");
+  const startRow = document.getElementById("startRow");
   const skipButton = document.getElementById("skip");
   const tapHint = document.getElementById("tapHint");
 
   const W = canvas.width;
   const H = canvas.height;
+
+  // Scene artwork uses a compact 960×390 coordinate system and is
+  // vertically enlarged to fill the taller artwork panel.
+  const SCENE_BASE_HEIGHT = 390;
   const IMAGE_BOTTOM = 390;
-  const DIALOG_TOP = 390;
+  const IMAGE_DISPLAY_BOTTOM = 520;
+  const DIALOG_TOP = IMAGE_DISPLAY_BOTTOM;
   const TYPE_SPEED_MS = 18;
 
   const lines = [
@@ -181,8 +195,8 @@
     {scene:"bar",shot:"close",speaker:"RICK",text:"Ali, back me up here…"},
     {scene:"bar",shot:"close",speaker:"RICK",text:"…wait a sec, where’s Ali?"},
 
-    {scene:"dublin",shot:"wide",speaker:"ALASTAIR",text:"Hmm. 30 minutes late…again…"},
-    {scene:"dublin",shot:"close",speaker:"ALASTAIR",text:"Think, Alastair… think…"},
+    {scene:"dublin",shot:"wide",speaker:"ALASTAIR",text:"Hmm 30mins late…again…"},
+    {scene:"dublin",shot:"close",speaker:"ALASTAIR",text:"Think Alastair… think…"},
     {scene:"dublin",shot:"close",speaker:"ALASTAIR",text:"AHA!"},
     {scene:"dublin",shot:"close",speaker:"ALASTAIR",text:"If I can cycle faster than the speed of light…"},
     {scene:"dublin",shot:"close",speaker:"ALASTAIR",text:"I should be able to turn back time…"},
@@ -205,15 +219,15 @@
     {scene:"bar",shot:"close",speaker:"RICK",text:"Okay… and where are you going to find all these animals?"},
     {scene:"bar",shot:"close",speaker:"JASON",text:"Don’t worry, I know a guy…"},
 
-    {scene:"sydney",shot:"wide",speaker:"BILL SHNAKES",text:"G’day, mate…"},
+    {scene:"sydney",shot:"wide",speaker:"BILL SHNAKES",text:"G’day mate…"},
     {scene:"sydney",shot:"close",speaker:"BILL SHNAKES",text:"Deadly critters, you say?"},
     {scene:"sydney",shot:"close",speaker:"BILL SHNAKES",text:"Crikey, we’ve got ’em coming out the didgeridoo!"},
     {scene:"sydney",shot:"close",speaker:"BILL SHNAKES",text:"And tell ya what…"},
     {scene:"sydney",shot:"close",speaker:"BILL SHNAKES",text:"I’ll even throw a billion buckeroos in as prize money!"},
 
     {scene:"bar",shot:"wide",speaker:"RICK",text:"Okay…"},
-    {scene:"bar",shot:"close",speaker:"RICK",text:"If we’re going to do this properly…"},
-    {scene:"bar",shot:"close",speaker:"RICK",text:"We’ll need to train."},
+    {scene:"bar",shot:"close",speaker:"RICK",text:"if we’re going to do this properly…"},
+    {scene:"bar",shot:"close",speaker:"RICK",text:"we’ll need to train."},
     {scene:"bar",shot:"close",speaker:"DAVID",text:"…"},
     {scene:"bar",shot:"close",speaker:"RICK",text:"A simple hypertrophy programme…"},
     {scene:"bar",shot:"close",speaker:"DAVID",text:"…"},
@@ -244,11 +258,11 @@
     "BILL SHNAKES":{hair:"#514133",shirt:"#26344c",skin:"#dca47e"}
   };
 
-  let mode = "splash";
-  let lineIndex = 0;
-  let revealedChars = 0;
-  let lastTypeTime = 0;
-  let finished = false;
+  let mode="splash";
+  let lineIndex=0;
+  let revealedChars=0;
+  let lastTypeTime=0;
+  let finished=false;
 
   function currentLine() {
     return lines[lineIndex];
@@ -569,7 +583,7 @@
     for(let i=0;i<11;i++) {
       const x=i*105-30;
       ctx.beginPath();
-      ctx.moveTo(W/2,220);
+      ctx.moveTo(W/2,260);
       ctx.lineTo(x,H);
       ctx.lineTo(x+57,H);
       ctx.closePath();
@@ -578,30 +592,34 @@
 
     ctx.fillStyle="#ffe23d";
     ctx.beginPath();
-    ctx.arc(W/2,220,115,0,Math.PI*2);
+    ctx.arc(W/2,250,125,0,Math.PI*2);
     ctx.fill();
 
     ctx.fillStyle="#193851";
-    ctx.fillRect(0,420,W,130);
+    ctx.fillRect(0,520,W,170);
 
     for(let i=0;i<10;i++) {
       const x=i*106+10;
       ctx.fillStyle=i%2?"#326347":"#244d3f";
-      ctx.fillRect(x,365+(i%3)*9,15,95);
-      ctx.fillRect(x-14,380+(i%3)*9,43,15);
-      ctx.fillRect(x-7,360+(i%3)*9,30,20);
+      ctx.fillRect(x,460+(i%3)*9,15,100);
+      ctx.fillRect(x-14,475+(i%3)*9,43,15);
+      ctx.fillRect(x-7,455+(i%3)*9,30,20);
     }
 
-    drawText("ANIMAL",W/2,164,"1000 77px system-ui","#ffd22b","center");
-    drawText("DEATH MATCH",W/2,251,"1000 62px system-ui","#ff493d","center");
-    drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,316,
+    drawText("ANIMAL",W/2,190,"1000 80px system-ui","#ffd22b","center");
+    drawText("DEATH MATCH",W/2,285,"1000 65px system-ui","#ff493d","center");
+    drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,360,
       "bold 18px monospace","#fff","center");
   }
 
   function drawScene(line) {
+    ctx.save();
+    ctx.scale(1,IMAGE_DISPLAY_BOTTOM/SCENE_BASE_HEIGHT);
+
     if(line.scene==="black") {
       ctx.fillStyle="#03040a";
       ctx.fillRect(0,0,W,IMAGE_BOTTOM);
+      ctx.restore();
       return;
     }
 
@@ -614,18 +632,19 @@
       ctx.fillRect(0,0,W,IMAGE_BOTTOM);
 
       ctx.fillStyle="#ffe23d";
-      ctx.beginPath(); ctx.arc(480,208,72,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(480,156,72,0,Math.PI*2); ctx.fill();
 
       ctx.fillStyle="#091027";
       for(let i=0;i<9;i++) {
         const x=i*125-40;
         ctx.beginPath();
-        ctx.moveTo(480,148);
+        ctx.moveTo(480,110);
         ctx.lineTo(x,IMAGE_BOTTOM);
         ctx.lineTo(x+60,IMAGE_BOTTOM);
         ctx.closePath();
         ctx.fill();
       }
+      ctx.restore();
       return;
     }
 
@@ -653,6 +672,8 @@
         drawPerson("BILL SHNAKES",700,335,1.06,"phone");
       }
     }
+
+    ctx.restore();
   }
 
   function drawDialogue(line) {
@@ -664,15 +685,15 @@
     if(titleCard) {
       if(line.scene==="title" && line.text==="ANIMAL DEATH MATCH") {
         const shown=line.text.slice(0,revealedChars);
-        drawText(shown,W/2,444,"1000 46px system-ui","#ffbd27","center");
+        drawText(shown,W/2,635,"1000 46px system-ui","#ffbd27","center");
 
         if(revealedChars===line.text.length) {
-          drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,512,
+          drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,705,
             "bold 17px monospace","#fff","center");
         }
       } else {
         const shown=line.text.slice(0,revealedChars);
-        drawText(shown,W/2,485,"1000 38px system-ui","#fff","center");
+        drawText(shown,W/2,660,"1000 38px system-ui","#fff","center");
       }
 
       drawPrompt();
@@ -683,15 +704,15 @@
       !["NARRATOR","EVERYONE"].includes(line.speaker);
 
     if(hasSpeaker) {
-      drawText(line.speaker,38,425,"bold 25px monospace","#ffe247","left");
+      drawText(line.speaker,38,565,"bold 25px monospace","#ffe247","left");
     }
 
     const visible=line.text.slice(0,revealedChars);
-    const rows=wrapText(visible,"bold 36px monospace",880);
-    const startY=hasSpeaker?474:450;
+    const rows=wrapText(visible,"bold 40px monospace",880);
+    const startY=hasSpeaker ? 630 : 595;
 
     rows.slice(0,3).forEach((row,i)=>{
-      drawText(row,38,startY+i*48,"bold 36px monospace","#fff","left");
+      drawText(row,38,startY+i*54,"bold 40px monospace","#fff","left");
     });
 
     drawPrompt();
@@ -701,7 +722,7 @@
     const complete=revealedChars>=currentLine().text.length;
     drawText(
       complete?"TAP TO CONTINUE":"▼",
-      W-28,H-20,"bold 12px monospace","#ffe247","right"
+      W-28,H-19,"bold 12px monospace","#ffe247","right"
     );
   }
 
@@ -721,6 +742,7 @@
   function startIntro() {
     mode="intro";
     startButton.style.display="none";
+    startRow.style.display="none";
     skipButton.style.display="block";
     tapHint.textContent="TAP ONCE to finish the line · TAP AGAIN to continue";
 
