@@ -4,8 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Animal Death Match — Intro</title>
 <style>
-  :root { color-scheme:dark; --gold:#ffe247; }
+  :root { color-scheme:dark; --cyan:#37d7ff; --gold:#ffe247; }
   * { box-sizing:border-box; }
+
   body {
     margin:0;
     padding:10px;
@@ -14,7 +15,9 @@
     color:#fff;
     font-family:system-ui,-apple-system,Segoe UI,sans-serif;
   }
+
   .wrap { width:min(100%,940px); margin:auto; }
+
   header {
     display:flex;
     align-items:center;
@@ -22,6 +25,7 @@
     gap:8px;
     margin:0 0 8px;
   }
+
   h1 {
     margin:0;
     color:#ffbc28;
@@ -31,8 +35,8 @@
     font-style:italic;
     text-shadow:3px 3px #e72c43;
   }
+
   button {
-    flex:none;
     border:1px solid #91bde9;
     border-radius:8px;
     padding:8px 11px;
@@ -40,33 +44,66 @@
     background:#152344;
     font-weight:800;
     touch-action:manipulation;
+    cursor:pointer;
   }
+
   .screen {
+    position:relative;
     width:100%;
     aspect-ratio:16/9;
     overflow:hidden;
-    border:2px solid #37d7ff;
+    border:2px solid var(--cyan);
     border-radius:12px;
     background:#080d20;
     box-shadow:0 0 18px #167bca55;
     touch-action:manipulation;
     cursor:pointer;
   }
+
   canvas {
     display:block;
     width:100%;
     height:100%;
     image-rendering:pixelated;
   }
+
+  #skip { display:none; }
+
+  #startButton {
+    position:absolute;
+    left:50%;
+    bottom:4%;
+    transform:translateX(-50%);
+    width:min(55%,360px);
+    min-height:48px;
+    border:3px solid #fff2a8;
+    border-radius:12px;
+    color:#21110b;
+    background:linear-gradient(#ffe64a,#ff921c);
+    box-shadow:0 5px 0 #9e3426,0 0 20px #ffdf5088;
+    font-size:clamp(16px,3vw,24px);
+    font-weight:1000;
+    letter-spacing:1px;
+    text-shadow:0 1px #fff7;
+  }
+
+  #startButton:active {
+    transform:translate(-50%,2px);
+    box-shadow:0 2px 0 #9e3426;
+  }
+
   .tapHint {
-    text-align:center;
     margin:8px 0 0;
     color:#a9c5e4;
     font-size:12px;
+    text-align:center;
   }
+
   @media (max-width:480px) {
     body { padding:7px; }
-    button { padding:7px 8px; font-size:12px; }
+    header h1 { font-size:clamp(18px,5vw,27px); }
+    header button { padding:7px 8px; font-size:12px; }
+    #startButton { min-height:42px; }
   }
 </style>
 </head>
@@ -77,11 +114,12 @@
     <button id="skip">SKIP INTRO »</button>
   </header>
 
-  <div id="screen" class="screen" aria-label="Tap to advance the intro">
+  <div id="screen" class="screen" aria-label="Animal Death Match intro">
     <canvas id="art" width="960" height="540"></canvas>
+    <button id="startButton">▶ START</button>
   </div>
 
-  <p class="tapHint">TAP ONCE to finish the line · TAP AGAIN to continue</p>
+  <p id="tapHint" class="tapHint">A ridiculous tale of friends, beasts, and one very big prize.</p>
 </div>
 
 <script>
@@ -89,13 +127,17 @@
   const canvas = document.getElementById("art");
   const ctx = canvas.getContext("2d");
   const screen = document.getElementById("screen");
+  const startButton = document.getElementById("startButton");
+  const skipButton = document.getElementById("skip");
+  const tapHint = document.getElementById("tapHint");
+
   const W = canvas.width;
   const H = canvas.height;
-
-  // Upper portion is artwork. The lower portion is an unboxed dialogue area.
   const IMAGE_BOTTOM = 350;
   const DIALOG_TOP = 350;
-  const TYPE_SPEED_MS = 27;
+
+  // Faster typewriter: about 56 characters per second.
+  const TYPE_SPEED_MS = 18;
 
   const lines = [
     {scene:"bar",shot:"wide",speaker:"NARRATOR",text:"We open on a rare gathering of the Sharty Burtos — enjoying a few beers and pizza at Rascals Brewery."},
@@ -184,6 +226,7 @@
     "BILL SHNAKES": {hair:"#514133",shirt:"#26344c",skin:"#dca47e"}
   };
 
+  let mode = "splash";
   let lineIndex = 0;
   let revealedChars = 0;
   let lastTypeTime = 0;
@@ -217,7 +260,7 @@
     ctx.font=font;
     ctx.textAlign=align;
     ctx.textBaseline="middle";
-    ctx.lineWidth=4;
+    ctx.lineWidth=3;
     ctx.strokeStyle="#080a16";
     ctx.strokeText(text,x,y);
     ctx.fillStyle=color;
@@ -358,6 +401,7 @@
       ctx.strokeStyle="#60452e";
       ctx.lineWidth=9;
       ctx.beginPath(); ctx.moveTo(x,282); ctx.lineTo(x+10,165); ctx.stroke();
+
       ctx.strokeStyle="#276146";
       ctx.lineWidth=7;
       for(let i=0;i<5;i++) {
@@ -368,7 +412,6 @@
       }
     }
 
-    // Beachside office backdrop.
     ctx.fillStyle="#d6ddd8";
     ctx.fillRect(331,91,302,189);
     ctx.fillStyle="#233750";
@@ -441,7 +484,6 @@
     }
 
     if(name==="BILL SHNAKES") {
-      // Sunglasses, suit details, and retro flip phone.
       ctx.fillStyle="#101321";
       ctx.fillRect(-20,-135,39,12);
       ctx.fillStyle="#e8e2d4";
@@ -497,7 +539,7 @@
     ctx.beginPath(); ctx.arc(470,253,17,0,Math.PI*2); ctx.fill();
   }
 
-  function drawBackdrop(line) {
+  function drawScene(line) {
     if(line.scene==="black") {
       ctx.fillStyle="#03040a";
       ctx.fillRect(0,0,W,IMAGE_BOTTOM);
@@ -531,19 +573,12 @@
     if(line.scene==="bar") drawBar();
     if(line.scene==="dublin") drawDublin();
     if(line.scene==="sydney") drawSydney();
-  }
-
-  function drawScene(line) {
-    drawBackdrop(line);
 
     if(line.scene==="bar") {
       if(line.shot==="close" && people[line.speaker]) {
         drawPerson(
-          line.speaker,
-          480,
-          335,
-          1.72,
-          line.speaker==="ALAN" ? "point" : "stand"
+          line.speaker,480,335,1.72,
+          line.speaker==="ALAN"?"point":"stand"
         );
       } else {
         drawBarGroup();
@@ -565,13 +600,12 @@
   }
 
   function drawDialogue(line) {
-    // Plain dark negative space; no dialogue or speaker-name boxes.
     ctx.fillStyle="#080b16";
     ctx.fillRect(0,DIALOG_TOP,W,H-DIALOG_TOP);
 
-    const isTitleCard=line.scene==="black" || line.scene==="title";
+    const titleCard=line.scene==="black" || line.scene==="title";
 
-    if(isTitleCard) {
+    if(titleCard) {
       if(line.scene==="title" && line.text==="ANIMAL DEATH MATCH") {
         const shown=line.text.slice(0,revealedChars);
         drawText(shown,W/2,405,"1000 39px system-ui","#ffbd27","center");
@@ -592,14 +626,13 @@
     const hasSpeaker=line.speaker &&
       !["NARRATOR","EVERYONE"].includes(line.speaker);
 
-    // Names are plain text, with no label panel or border.
     if(hasSpeaker) {
       drawText(line.speaker,38,382,"bold 15px monospace","#ffe247","left");
     }
 
     const visible=line.text.slice(0,revealedChars);
     const rows=wrapText(visible,"bold 21px monospace",880);
-    const startY=hasSpeaker ? 424 : 407;
+    const startY=hasSpeaker?424:407;
 
     rows.slice(0,3).forEach((row,i)=>{
       drawText(row,38,startY+i*31,"bold 21px monospace","#fff","left");
@@ -611,27 +644,76 @@
   function drawPrompt() {
     const complete=revealedChars>=currentLine().text.length;
     drawText(
-      complete ? "TAP TO CONTINUE" : "▼",
+      complete?"TAP TO CONTINUE":"▼",
       W-28,H-17,"bold 11px monospace","#ffe247","right"
     );
   }
 
-  function drawText(text,x,y,font,color,align="left") {
-    ctx.font=font;
-    ctx.textAlign=align;
-    ctx.textBaseline="middle";
-    ctx.lineWidth=3;
-    ctx.strokeStyle="#080a16";
-    ctx.strokeText(text,x,y);
-    ctx.fillStyle=color;
-    ctx.fillText(text,x,y);
+  function drawSplash() {
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#09091d");
+    g.addColorStop(.48,"#26366f");
+    g.addColorStop(1,"#e74925");
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,W,H);
+
+    // Retro rays behind the title.
+    ctx.fillStyle="#091027";
+    for(let i=0;i<11;i++) {
+      const x=i*105-30;
+      ctx.beginPath();
+      ctx.moveTo(W/2,190);
+      ctx.lineTo(x,H);
+      ctx.lineTo(x+57,H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Arcade sun and distant silhouettes.
+    ctx.fillStyle="#ffe23d";
+    ctx.beginPath();
+    ctx.arc(W/2,190,105,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle="#193851";
+    ctx.fillRect(0,326,W,85);
+    for(let i=0;i<10;i++) {
+      const x=i*106+10;
+      ctx.fillStyle=i%2?"#326347":"#244d3f";
+      ctx.fillRect(x,285+(i%3)*8,15,85);
+      ctx.fillRect(x-14,300+(i%3)*8,43,15);
+      ctx.fillRect(x-7,280+(i%3)*8,30,20);
+    }
+
+    drawText("ANIMAL",W/2,145,"1000 70px system-ui","#ffd22b","center");
+    drawText("DEATH MATCH",W/2,220,"1000 57px system-ui","#ff493d","center");
+    drawText("NINE MEN. NINE BEASTS. ONE WINNER.",W/2,272,
+      "bold 17px monospace","#fff","center");
   }
 
   function draw() {
-    const line=currentLine();
     ctx.clearRect(0,0,W,H);
+
+    if(mode==="splash") {
+      drawSplash();
+      return;
+    }
+
+    const line=lines[lineIndex];
     drawScene(line);
     drawDialogue(line);
+  }
+
+  function startIntro() {
+    mode="intro";
+    startButton.style.display="none";
+    skipButton.style.display="block";
+    tapHint.textContent="TAP ONCE to finish the line · TAP AGAIN to continue";
+    lineIndex=0;
+    revealedChars=0;
+    lastTypeTime=performance.now();
+    draw();
+    requestAnimationFrame(typewriterFrame);
   }
 
   function advance() {
@@ -660,7 +742,7 @@
   }
 
   function typewriterFrame(now) {
-    if(finished) return;
+    if(finished || mode!=="intro") return;
 
     const text=currentLine().text;
     if(revealedChars<text.length && now-lastTypeTime>=TYPE_SPEED_MS) {
@@ -673,12 +755,18 @@
     requestAnimationFrame(typewriterFrame);
   }
 
-  screen.addEventListener("pointerdown",event=>{
+  startButton.addEventListener("pointerdown",event=>{
     event.preventDefault();
-    advance();
+    event.stopPropagation();
+    startIntro();
   });
 
-  document.getElementById("skip").addEventListener("pointerdown",event=>{
+  screen.addEventListener("pointerdown",event=>{
+    event.preventDefault();
+    if(mode==="intro") advance();
+  });
+
+  skipButton.addEventListener("pointerdown",event=>{
     event.preventDefault();
     event.stopPropagation();
     skipIntro();
@@ -687,15 +775,14 @@
   window.addEventListener("keydown",event=>{
     if(event.key==="Enter" || event.key===" ") {
       event.preventDefault();
-      advance();
-    } else if(event.key==="Escape") {
+      if(mode==="splash") startIntro();
+      else advance();
+    } else if(event.key==="Escape" && mode==="intro") {
       skipIntro();
     }
   });
 
-  lastTypeTime=performance.now();
-  draw();
-  requestAnimationFrame(typewriterFrame);
+  drawSplash();
 })();
 </script>
 </body>
